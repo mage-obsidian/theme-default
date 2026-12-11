@@ -2,3 +2,4 @@
 jsconfig.json
 tsconfig.typecheck.json
 web/generated/
+/node_modules

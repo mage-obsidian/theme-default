@@ -1,0 +1,14 @@
+{
+  "name": "@mage-obsidian/theme-default-tests",
+  "version": "0.1.0",
+  "description": "Unit-test harness for the MageObsidian Default Theme's own JS modules.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.13.1",
+    "vitest": "^4.1.11"
+  }
+}

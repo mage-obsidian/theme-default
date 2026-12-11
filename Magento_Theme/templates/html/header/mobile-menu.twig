@@ -46,7 +46,7 @@
         },
         label: __('Menu'),
         navLabel: __('Browse'),
-        brand: 'OBSIDIAN',
+        brand: block.getVar('branding/name', 'Magento_Theme'),
         homeUrl: block.getBaseUrl(),
         stores: stores.hasMultiple()
             ? { label: stores.getCurrentLabel(), srLabel: __('Change language'), items: stores.getItems() }

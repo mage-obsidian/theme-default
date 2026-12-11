@@ -7,6 +7,7 @@
     ],
     "require": {
         "mage-obsidian/module-checkout": "^4.2",
+        "mage-obsidian/module-modern-frontend-twig": "^4.3",
         "mage-obsidian/theme-base": "^4.2"
     },
     "autoload": {

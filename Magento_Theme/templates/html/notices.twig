@@ -28,14 +28,7 @@
             {{ __('For the best experience on our site, be sure to turn on Local Storage in your browser.') }}
         </p>
     </div>
-    <script type="module">
-        try {
-            localStorage.setItem('mage-obsidian-test-local-storage', '1');
-            localStorage.removeItem('mage-obsidian-test-local-storage');
-        } catch (e) {
-            document.querySelector('#local_storage_notice').classList.remove('hidden');
-        }
-    </script>
+    {{ script('Magento_Theme::js/local-storage-notice') }}
 {% endif %}
 
 {% if block.displayDemoNotice() %}

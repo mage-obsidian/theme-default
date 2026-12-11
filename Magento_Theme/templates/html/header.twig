@@ -14,9 +14,10 @@
 {# Slim utility bar (desktop only): announcement slot on the left, store/currency
    switchers on the right. Not sticky — it scrolls away while the main header below
    stays pinned. On mobile the switchers live in the drawer, so this is lg-only. #}
+{% set branding = block.getVar('branding', 'Magento_Theme') %}
 <div class="header-strip hidden border-b border-ash-200 bg-ash-100/70 lg:block print:hidden">
     <div class="mx-auto flex h-full max-w-shell items-center justify-between gap-4 px-4 font-mono text-micro uppercase leading-none tracking-eyebrow text-ink-soft md:px-8">
-        <p class="truncate">{{ __('Powered by MageObsidian — a modern frontend for Magento') }}</p>
+        <p class="truncate">{{ branding.header_tagline|default ? __(branding.header_tagline) }}</p>
         <div class="flex items-center gap-4">
             {{ child_html('welcome') }}
             {{ child_html('persistent_greeting') }}
