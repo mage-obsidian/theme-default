@@ -13,7 +13,7 @@
         orderId: order.getId(),
         realOrderId: order.getRealOrderId(),
         reasons: cancellation.getCancellationReasons(order.getId()),
-        graphqlUrl: block.getBaseUrl() ~ 'graphql',
+        cancelUrl: block.getUrl('mageobsidian-sales/order/cancel'),
         labels: {
             cancel: __('Cancel Order'),
             title: __('Cancel order'),
