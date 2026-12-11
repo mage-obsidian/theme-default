@@ -57,7 +57,7 @@
                         {% for item in active %}
                             <li>
                                 <a href="{{ item.getRemoveUrl()|escape_url }}" class="ln__chip" rel="nofollow">
-                                    <span>{{ item.getFilter().getName() }}: {{ item.getLabel()|raw }}</span>
+                                    <span>{{ item.getFilter().getName() }}: {{ item.getLabel()|strip_tags }}</span>
                                     <span aria-hidden="true">&times;</span>
                                     <span class="sr-only">{{ __('Remove This Item') }}</span>
                                 </a>
