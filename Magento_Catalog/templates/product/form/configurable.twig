@@ -43,7 +43,12 @@
     failed: __('Could not add to cart')
 } %}
 
-{% set swatchGroups = view.getSwatchGroups(cfg.getJsonConfig(), cfg.getJsonSwatchConfig()) %}
+{% set imageUrl = '{^(?:https?://|/)[^\\s"\'()<>\\\\]+$}' %}
+{% set swatchGroups = view.getSwatchGroups(cfg.getJsonConfig(), cfg.getJsonSwatchConfig())|map(group => group|merge({
+    options: group.options|map(option => option.kind == 'image' and not (option.value matches imageUrl)
+        ? option|merge({ kind: 'text', value: '' })
+        : option)
+})) %}
 
 {# A swatch's colour or image is the option's own value and cannot live in the
    stylesheet, but a style attribute is what an enforcing policy drops. Emitted
@@ -52,9 +57,9 @@
 {{ style_rules(swatchGroups|reduce((rules, group) => rules|merge(
     group.options|reduce((chips, option) =>
         option.kind == 'color' and option.value matches '/^#[0-9a-fA-F]{3,8}$/'
-            ? chips|merge({ ('.pdp__swatch-chip--' ~ option.id): 'background-color:' ~ option.value })
-            : (option.kind == 'image' and option.value
-                ? chips|merge({ ('.pdp__swatch-chip--' ~ option.id): 'background-image:url("' ~ option.value|replace({'"': ''}) ~ '")' })
+            ? chips|merge({ ('.pdp__swatch-chip--' ~ option.id|escape_css): 'background-color:' ~ option.value })
+            : (option.kind == 'image'
+                ? chips|merge({ ('.pdp__swatch-chip--' ~ option.id|escape_css): 'background-image:url("' ~ option.value|escape_css ~ '")' })
                 : chips),
         {})
 ), {})) }}
