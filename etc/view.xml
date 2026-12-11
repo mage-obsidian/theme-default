@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+-->
+<view xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
+    <vars module="Magento_Theme">
+        <var name="branding">
+            <var name="name">OBSIDIAN</var>
+            <var name="header_tagline">Powered by MageObsidian — a modern frontend for Magento</var>
+            <var name="footer_tagline">Outerwear and tailoring cut along one clean line. A volcanic-glass palette, knife-clean seams, and nothing that doesn't earn its place.</var>
+            <var name="footer_note">Cut in Porto · Shipped worldwide</var>
+            <var name="copyright">© AW25 OBSIDIAN — a MageObsidian demo line</var>
+        </var>
+    </vars>
+</view>

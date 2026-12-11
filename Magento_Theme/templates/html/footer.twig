@@ -10,12 +10,13 @@
   source as the header/mobile menu); block.getChildHtml() renders the native
   footer_links block in the More column.
 #}
+{% set branding = block.getVar('branding', 'Magento_Theme') %}
 <div class="border-t border-obsidian-800 bg-obsidian-950 text-on-obsidian-soft print:hidden">
     <div class="mx-auto grid max-w-shell gap-10 px-4 py-16 md:grid-cols-[1.6fr_1fr_1fr] md:px-8">
         <div>
-            <div class="mb-4 font-display text-xl tracking-label text-on-obsidian">OBSIDIAN</div>
+            <div class="mb-4 font-display text-xl tracking-label text-on-obsidian">{{ branding.name|default }}</div>
             <p class="max-w-[32ch] text-sm leading-relaxed">
-                {{ __("Outerwear and tailoring cut along one clean line. A volcanic-glass palette, knife-clean seams, and nothing that doesn't earn its place.") }}
+                {{ branding.footer_tagline|default ? __(branding.footer_tagline) }}
             </p>
         </div>
 
@@ -32,8 +33,8 @@
     <div class="border-t border-obsidian-800">
         <div class="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-3 px-4 py-6 font-mono text-eyebrow uppercase tracking-eyebrow md:px-8">
             {% set copyright = block.getChildBlock('copyright') %}
-            <span>{{ copyright and block.getChrome().hasCopyright() ? copyright.getCopyright() : __('© AW25 OBSIDIAN — a MageObsidian demo line') }}</span>
-            <span>{{ __('Cut in Porto · Shipped worldwide') }}</span>
+            <span>{{ copyright and block.getChrome().hasCopyright() ? copyright.getCopyright() : (branding.copyright|default ? __(branding.copyright)) }}</span>
+            <span>{{ branding.footer_note|default ? __(branding.footer_note) }}</span>
         </div>
     </div>
 </div>
