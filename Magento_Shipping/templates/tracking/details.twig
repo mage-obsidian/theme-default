@@ -58,7 +58,7 @@
             {% for label, val in fields %}
                 {% if val is not empty %}
                     <tr class="border-b border-ash-100">
-                        <th scope="row" class="py-2.5 pr-4 text-left font-mono font-normal text-ink-soft text-xs uppercase">{{ __('%1:', label) }}</th>
+                        <th scope="row" class="py-2.5 pr-4 text-left font-mono font-normal text-ink-soft text-xs uppercase">{{ __('%1:', __(label)) }}</th>
                         <td class="py-2.5 text-ink text-sm">{{ val }}</td>
                     </tr>
                 {% endif %}
