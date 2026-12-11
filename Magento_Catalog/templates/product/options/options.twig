@@ -29,10 +29,11 @@
     </select>
 {% endmacro %}
 {% import _self as dateparts %}
+{% import 'Magento_Theme::macros/json.twig' as json %}
 {% set preselected = preselected|default({}) %}
 <div class="pdp__options mt-8 flex flex-col gap-6" data-product-options
      data-err-required="{{ __('This is a required field.')|escape_html_attr }}">
-    <script type="application/json" data-options-config>{{ config|raw }}</script>
+    <script type="application/json" data-options-config>{{ json.script_data(config) }}</script>
 
     {% for option in options %}
         {% set id = option.getId() %}

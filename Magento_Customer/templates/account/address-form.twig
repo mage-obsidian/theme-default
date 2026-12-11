@@ -11,6 +11,7 @@
    regions when the country changes. Native POST to the save URL. #}
 {% import 'Magento_Theme::macros/account.twig' as account %}
 {% import 'Magento_Theme::macros/form.twig' as form %}
+{% import 'Magento_Theme::macros/json.twig' as json %}
 
 {% set edit = block.getChildBlock('edit') %}
 {% set addressForm = block.getAddressForm() %}
@@ -46,7 +47,7 @@
 >
     {# Region data for the dependent select. Carried in a JSON script (not an
        attribute) so the braces/quotes survive the engine's HTML autoescape. #}
-    <script type="application/json" data-region-json>{{ edit.getRegionProvider().getRegionJson()|raw }}</script>
+    <script type="application/json" data-region-json>{{ json.script_data(edit.getRegionProvider().getRegionJson()) }}</script>
     {{ block.getBlockHtml('formkey')|raw }}
     {# Return URLs seeded by the controller (e.g. multishipping sets these so the
        save returns into its flow); without them formPost falls back to the
