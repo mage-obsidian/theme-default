@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - 'release/*'
+      - '[0-9]+.[0-9]+'
+  pull_request:
+    branches:
+      - master
+      - 'release/*'
+      - '[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  vitest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          version: 10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm test
+
+  hotfix-sync:
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')) ||
+      (github.event_name == 'pull_request' && startsWith(github.base_ref, 'release/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Verify hotfix sync with master
+        run: |
+          git fetch origin --tags
+          if ! git rev-parse --verify --quiet origin/master >/dev/null; then
+            git fetch origin master:refs/remotes/origin/master || true
+          fi
+          target_branch="${GITHUB_BASE_REF:-${GITHUB_REF_NAME}}"
+          latest_tag="$(git tag --merged origin/master --sort=-version:refname 2>/dev/null | head -n 1 || true)"
+          baseline="origin/master"
+          if ! git rev-parse --verify --quiet "$baseline" >/dev/null; then
+            baseline="${latest_tag:-$(git tag --sort=-version:refname | head -n 1 || true)}"
+          fi
+          if [ -z "$baseline" ]; then
+            echo "::error::Unable to resolve origin/master or any release tag to verify hotfix sync."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$baseline" HEAD; then
+            echo "::error::${target_branch} is behind ${baseline}${latest_tag:+ (latest tag: ${latest_tag})}."
+            echo "Hotfixes on master are not yet present in ${target_branch}. Sync them with:"
+            echo "  git fetch origin --tags"
+            echo "  git checkout ${target_branch}"
+            echo "  git merge origin/master"
+            echo "  git push origin ${target_branch}"
+            exit 1
+          fi

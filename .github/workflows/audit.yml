@@ -1,0 +1,44 @@
+name: Audit
+
+on:
+  push:
+    branches:
+      - master
+      - 'release/*'
+      - '[0-9]+.[0-9]+'
+  pull_request:
+    branches:
+      - master
+      - 'release/*'
+      - '[0-9]+.[0-9]+'
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          version: 10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate audit exceptions
+        run: |
+          node --test scripts/audit-exceptions-check.test.mjs
+          node scripts/audit-exceptions-check.mjs
+      - name: Audit Composer dependencies
+        if: hashFiles('composer.lock') != ''
+        run: |
+          composer audit --locked --format=json > "${RUNNER_TEMP}/composer-audit.json" || true
+          node scripts/audit-exceptions-check.mjs --composer "${RUNNER_TEMP}/composer-audit.json"
+      - name: Audit pnpm production dependencies
+        run: |
+          pnpm audit --prod --json > "${RUNNER_TEMP}/pnpm-audit.json" || true
+          node scripts/audit-exceptions-check.mjs --pnpm "${RUNNER_TEMP}/pnpm-audit.json"
