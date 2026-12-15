@@ -47,14 +47,20 @@
             {# Below lg the desktop nav is collapsed into the hamburger drawer, and
                wishlist/compare move there with it (the bar would otherwise wrap in
                the md–lg range); keep them in the bar only once there is room. #}
-            <div class="hidden items-center gap-4 lg:flex">
-                <a href="{{ block.getUrl('wishlist') }}" class="inline-flex items-center transition-colors hover:text-ink" aria-label="{{ __('My Wish List')|escape_html_attr }}">
-                    {{ child_html('wishlist_count') }}
-                </a>
-                <a href="{{ block.getUrl('catalog/product_compare') }}" class="inline-flex items-center transition-colors hover:text-ink" aria-label="{{ __('Compare Products')|escape_html_attr }}">
-                    {{ child_html('compare_count') }}
-                </a>
-            </div>
+            {% if feature('wishlist') or feature('compare') %}
+                <div class="hidden items-center gap-4 lg:flex">
+                    {% if feature('wishlist') %}
+                        <a href="{{ block.getUrl('wishlist') }}" class="inline-flex items-center transition-colors hover:text-ink" aria-label="{{ __('My Wish List')|escape_html_attr }}">
+                            {{ child_html('wishlist_count') }}
+                        </a>
+                    {% endif %}
+                    {% if feature('compare') %}
+                        <a href="{{ block.getUrl('catalog/product_compare') }}" class="inline-flex items-center transition-colors hover:text-ink" aria-label="{{ __('Compare Products')|escape_html_attr }}">
+                            {{ child_html('compare_count') }}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
             {# `data-minicart-trigger` is a neutral hook: with no JS (or no checkout
                module) this stays a plain link to the cart page; the checkout
                module's mini-cart island enhances it to open the drawer instead.

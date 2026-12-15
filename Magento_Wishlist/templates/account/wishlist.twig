@@ -47,6 +47,7 @@
     title: __('My Wish List'),
     action: headerActions
 }) }}
+{{ child_html('wishlist.account.header') }}
 
 {% if items.getSize() > 0 %}
     <form id="wishlist-update-form" action="{{ block.getUrl('wishlist/index/update', {'wishlist_id': wishlist.getWishlistInstance().getId()})|escape_url }}" method="post" data-busy-submit>
@@ -105,6 +106,7 @@
                         {% else %}
                             <button type="submit" form="wishlist-update-form" formaction="{{ block.getUrl('wishlist/index/cart')|escape_url }}" name="item" value="{{ item.getId()|escape_html_attr }}" class="btn btn--solid min-w-32 flex-1 whitespace-nowrap px-3">{{ __('Add to Cart') }}</button>
                         {% endif %}
+                        {{ child_html('wishlist.account.item.actions') }}
                     </div>
 
                     {% if commentBlock %}{{ commentBlock.setItem(item).toHtml()|raw }}{% endif %}

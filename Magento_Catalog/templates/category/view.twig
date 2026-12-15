@@ -54,5 +54,7 @@
 {# Products show in every mode except static-only (this also covers the common
    case of an unset display_mode, which defaults to a product listing). #}
 {% if not block.isContentMode() %}
+    {{ child_html('category.products.list.before') }}
     {{ block.getProductListHtml()|raw }}
+    {{ child_html('category.products.list.after') }}
 {% endif %}

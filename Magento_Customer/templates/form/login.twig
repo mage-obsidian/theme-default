@@ -71,7 +71,9 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <a href="{{ login.getForgotPasswordUrl()|escape_url }}" class="link link--meta">{{ __('Forgot your password?') }}</a>
-                        <a href="{{ checkoutContext.urlTo('customer/account/create')|escape_url }}" class="link link--meta">{{ __('Create an account') }}</a>
+                        {% if feature('registration') %}
+                            <a href="{{ checkoutContext.urlTo('customer/account/create')|escape_url }}" class="link link--meta">{{ __('Create an account') }}</a>
+                        {% endif %}
                     </div>
                 </form>
             </div>

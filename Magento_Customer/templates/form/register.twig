@@ -41,6 +41,8 @@
                     {{ block.getBlockHtml('formkey')|raw }}
                     {% if checkoutContext.isActive() %}<input type="hidden" name="context" value="checkout">{% if checkoutContext.getReferer() %}<input type="hidden" name="referer" value="{{ checkoutContext.getReferer()|escape_html_attr }}">{% endif %}{% endif %}
 
+                    {{ child_html('customer.form.register.fields.before') }}
+
                     {% include 'Magento_Customer::form/name-fields.twig' with { attributes: attributes, data: fd, idPrefix: 'reg' } only %}
 
                     {{ form.field({
@@ -78,7 +80,7 @@
                     </div>
                     {% include 'Magento_Customer::form/password-meter.twig' with { policy: policy } only %}
 
-                    {% if register.isNewsletterEnabled() %}
+                    {% if feature('newsletter') and register.isNewsletterEnabled() %}
                         {{ form.checkbox({
                             name: 'is_subscribed',
                             label: __('Sign up for our newsletter')
@@ -97,6 +99,7 @@
 
                     {# The customer's own decision about being assisted, when the store offers it. #}
                     {{ child_html('assistance') }}
+                    {{ child_html('form.additional.info') }}
 
                     {{ form.required_note(__('Required fields')) }}
 

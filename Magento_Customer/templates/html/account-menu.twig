@@ -20,7 +20,7 @@
 {{ render_vue('MageObsidian_Customer::account/AccountMenu', {
     accountUrl: acc.getAccountUrl(),
     loginUrl: acc.getLoginUrl(),
-    registerUrl: acc.getRegisterUrl(),
+    registerUrl: feature('registration') ? acc.getRegisterUrl() : '',
     logoutUrl: acc.getLogoutUrl(),
     ordersUrl: acc.getOrdersUrl(),
     addressesUrl: acc.getAddressesUrl(),

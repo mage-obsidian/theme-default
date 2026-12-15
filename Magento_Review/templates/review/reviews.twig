@@ -123,8 +123,10 @@
             <p class="review-form review-form--locked mt-12 font-mono text-sm text-ink-soft">
                 {{ __('Only registered users can write reviews.') }}
                 <a href="{{ reviewForm.getLoginLink()|escape_url }}" class="text-ink underline hover:text-accent">{{ __('Sign in') }}</a>
-                {{ __('or') }}
-                <a href="{{ reviewForm.getRegisterUrl()|escape_url }}" class="text-ink underline hover:text-accent">{{ __('create an account') }}</a>
+                {% if feature('registration') %}
+                    {{ __('or') }}
+                    <a href="{{ reviewForm.getRegisterUrl()|escape_url }}" class="text-ink underline hover:text-accent">{{ __('create an account') }}</a>
+                {% endif %}
             </p>
         {% endif %}
     </div>

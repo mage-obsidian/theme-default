@@ -40,8 +40,10 @@
             cta: __('Continue shopping'),
             cta_url: block.getUrl('')
         }) }}
+        {{ child_html('checkout.cart.empty.widget') }}
     {% else %}
         {{ child_html('validation') }}
+        {{ child_html('checkout.cart.form.before') }}
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
             <form action="{{ block.getUrl('checkout/cart/updatePost')|escape_url }}" method="post" data-cart-form>
                 {{ block.getBlockHtml('formkey')|raw }}
@@ -168,8 +170,10 @@
                             {{ __('Check Out with Multiple Addresses') }}
                         </a>
                     {% endif %}
+                    {{ child_html('checkout.cart.methods') }}
                 </div>
                 {{ child_html('coupon') }}
+                {{ child_html('cart.discount') }}
             </aside>
         </div>
 

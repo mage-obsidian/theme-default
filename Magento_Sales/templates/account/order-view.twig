@@ -61,6 +61,7 @@
 {{ child_html('order.comments')|raw }}
 
 {% include 'Magento_Sales::order/info/links.twig' with { 'order_id': order.getId(), 'current': 'view', 'route_prefix': route_prefix } %}
+{{ child_html('sales.order.info.links') }}
 
 {% if orderGift and orderGift.message %}
     {% set giftBody %}
@@ -133,6 +134,7 @@
     <a href="{{ block.getUrl(route_prefix ~ '/print', {'order_id': order.getId()})|escape_url }}" class="link link--meta">{{ __('Print Order') }}</a>
     {{ child_html('tracking-info-link')|raw }}
     {{ child_html('sales.order.info.buttons.rss')|raw }}
+    {{ child_html('sales.order.info.buttons') }}
     {% if not is_guest %}
         {% include 'Magento_Sales::account/cancel-order.twig' %}
     {% endif %}

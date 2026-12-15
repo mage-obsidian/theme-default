@@ -22,7 +22,7 @@
 
         {{ child_html('footer_nav') }}
 
-        <div>
+        <div class="footer-more" data-footer-more>
             <div class="mb-4 font-mono text-eyebrow uppercase tracking-spaced text-on-obsidian">{{ __('More') }}</div>
             {# Excluded: the Shop column, already placed above by the grid. #}
             {{ block.getChildHtmlWithExclusions('', true, ['obsidian.footer_nav', 'copyright', 'store_switcher'])|raw }}

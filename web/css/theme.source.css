@@ -365,6 +365,39 @@ html {
     min-width: var(--mo-account-auth-width, 7rem);
   }
 }
+
+.footer-more ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding-block: 0.125rem;
+  font-size: var(--text-sm);
+  color: var(--color-on-obsidian-soft);
+  text-underline-offset: 0.25em;
+  transition: color 0.2s var(--ease-obsidian);
+}
+
+.footer-more a:hover {
+  color: var(--color-on-obsidian);
+  text-decoration: underline;
+}
+
+.footer-more a:focus-visible {
+  color: var(--color-on-obsidian);
+  outline: 2px solid var(--color-on-obsidian);
+  outline-offset: 3px;
+  border-radius: var(--radius-edge);
+}
+
 #page_bottom_container { view-transition-name: obsidian-footer; }
 .message.global.demo { view-transition-name: obsidian-notice; }
 
