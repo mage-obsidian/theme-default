@@ -5,7 +5,7 @@
  SPDX-License-Identifier: MIT
 #}
 {%- import 'Magento_Theme::macros/form.twig' as form -%}
-<form class="pdp__configurable" novalidate>
+<form class="pdp__configurable" data-buy-form data-product-id="{{ productId }}" method="post" action="{{ action|escape_url }}" novalidate>
     <div class="pdp__price mb-6 flex items-baseline gap-3" aria-live="polite">
         {% if priceDisplay == 'both' %}
             <span class="flex flex-col gap-1">

@@ -64,18 +64,8 @@
 
             <div class="pdp__buy mt-8">
                 {{ child_html('qty_increments') }}
-                {% if configurable %}
-                    {% include 'Magento_Catalog::product/form/configurable.twig' %}
-                {% elseif view.isSaleable() %}
-                    {% if view.isDownloadable() %}
-                        {% include 'Magento_Catalog::product/form/downloadable.twig' %}
-                    {% elseif view.isGrouped() %}
-                        {% include 'Magento_Catalog::product/form/grouped.twig' %}
-                    {% elseif view.isBundle() %}
-                        {% include 'Magento_Catalog::product/form/bundle.twig' %}
-                    {% else %}
-                        {% include 'Magento_Catalog::product/form/simple.twig' %}
-                    {% endif %}
+                {% if configurable or view.isSaleable() %}
+                    {% include view.getFormTemplate() %}
                 {% else %}
                     <p class="pdp__unavailable inline-flex items-center rounded-edge border border-ash-200 px-5 py-3 font-mono text-eyebrow uppercase tracking-label text-ash-500">
                         {{ __('Out of stock') }}
@@ -91,6 +81,7 @@
             {% if instantPurchase and instantPurchase.isEnabled() and view.isSaleable() %}
                 {{ render_vue('MageObsidian_InstantPurchase::InstantPurchaseButton', {
                     purchaseUrl: instantPurchase.getPurchaseUrl(),
+                    productId: view.getProductId(),
                     buttonText: instantPurchase.getButtonText(),
                     labels: {
                         confirm: __('Place order now'),

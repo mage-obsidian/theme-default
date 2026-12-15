@@ -14,7 +14,7 @@
 {% set grouped = block.getChildBlock('grouped') %}
 {% set items = grouped ? grouped.getAssociatedProducts() : [] %}
 
-<form class="pdp__form pdp__group flex flex-col gap-6"
+<form class="pdp__form pdp__group flex flex-col gap-6" data-buy-form data-product-id="{{ view.getProductId() }}"
       action="{{ view.getAddToCartAction()|escape_url }}" method="post" enctype="multipart/form-data" data-busy-submit>
     <input type="hidden" name="product" value="{{ view.getProductId() }}">
     <input type="hidden" name="uenc" value="{{ view.getUenc()|escape_html_attr }}">

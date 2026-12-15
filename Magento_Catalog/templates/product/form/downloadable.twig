@@ -18,7 +18,7 @@
 {% set separately = links and links.getLinksPurchasedSeparately() %}
 {% set required = links and links.getLinkSelectionRequired() %}
 
-<form class="pdp__form flex flex-col gap-6"
+<form class="pdp__form flex flex-col gap-6" data-buy-form data-product-id="{{ view.getProductId() }}"
       {% if separately %}data-downloadable-links
           data-base-price="{{ view.getFinalPrice() }}"
           data-currency-format="{{ view.getCurrencyFormat() }}"
