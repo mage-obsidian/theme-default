@@ -55,6 +55,7 @@
                     }) }}
 
                     {% include 'Magento_Customer::form/profile-extras.twig' with { attributes: attributes, data: fd, idPrefix: 'reg' } only %}
+                    {% include 'Magento_Customer::form/custom-attributes.twig' with { attributes: attributes, data: fd, idPrefix: 'reg', formCode: 'customer_account_create', entity: 'customer' } only %}
 
                     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {{ form.field({

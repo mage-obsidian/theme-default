@@ -20,7 +20,9 @@
     placeholder: __('Search the store'),
     submit: __('Search'),
     close: __('Close search'),
-    results: __('Search suggestions')
+    results: __('Search suggestions'),
+    suggestionCount: __('{count} suggestions available'),
+    noSuggestions: __('No suggestions')
 } %}
 {% set serverHtml %}
     {% include 'Magento_Search::search-form/initial.twig' with { block: block, labels: labels } only %}

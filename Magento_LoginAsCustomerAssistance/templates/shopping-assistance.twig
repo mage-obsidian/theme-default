@@ -20,8 +20,18 @@
                    {% if vm.isAssistanceAllowed() %}checked{% endif %}>
             <span class="field-check__label">{{ __(vm.getAssistanceCheckboxTitle()) }}</span>
         </label>
-        <input type="hidden" name="assistance_allowed" value="" data-assistance-decision>
+        <input type="hidden"
+               name="assistance_allowed"
+               value="{{ vm.getCurrentValue() }}"
+               data-assistance-decision
+               data-assistance-allowed-value="{{ vm.getAllowedValue() }}"
+               data-assistance-denied-value="{{ vm.getDeniedValue() }}">
         <p class="field__hint">{{ __(vm.getAssistanceCheckboxTooltip()) }}</p>
+        {% if vm.shouldShowReconfirmationNotice() %}
+            <p class="field__hint" role="note" data-assistance-reconfirmation>
+                {{ __('Please review and confirm your store assistance preference.') }}
+            </p>
+        {% endif %}
     </div>
 
     {{ script('MageObsidian_Storefront::js/shopping-assistance') }}

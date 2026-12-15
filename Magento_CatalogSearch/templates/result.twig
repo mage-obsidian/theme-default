@@ -52,5 +52,9 @@
                 {{ __('Continue shopping') }}
             </a>
         </div>
+        {% set additionalHtml = block.getAdditionalHtml() %}
+        {% if additionalHtml|trim is not empty %}
+            <div class="search-results__additional mx-auto max-w-prose pb-16 text-center">{{ additionalHtml|raw }}</div>
+        {% endif %}
     {% endif %}
 </div>

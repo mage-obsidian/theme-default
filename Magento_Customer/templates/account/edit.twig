@@ -49,6 +49,7 @@
         <div class="account-panel__body flex flex-col gap-5">
             {% include 'Magento_Customer::form/name-fields.twig' with { attributes: attributes, data: cust, idPrefix: 'edit' } only %}
             {% include 'Magento_Customer::form/profile-extras.twig' with { attributes: attributes, data: cust, idPrefix: 'edit' } only %}
+            {% include 'Magento_Customer::form/custom-attributes.twig' with { attributes: attributes, data: cust, idPrefix: 'edit', formCode: 'customer_account_edit', entity: 'customer' } only %}
         </div>
     </section>
 

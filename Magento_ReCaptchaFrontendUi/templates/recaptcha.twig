@@ -15,7 +15,9 @@
 {% if settings %}
     <div class="field-recaptcha"
          id="{{ vm.idFor(formKey)|escape_html_attr }}"
-         data-recaptcha="{{ settings|escape_html_attr }}"></div>
+         data-recaptcha="{{ settings|escape_html_attr }}"
+         data-err-required="{{ __('Please verify that you are not a robot.')|escape_html_attr }}"></div>
+    <div class="field__error" data-recaptcha-error role="alert" aria-live="assertive" tabindex="-1"></div>
 
     {{ script('MageObsidian_Storefront::js/recaptcha') }}
 {% endif %}

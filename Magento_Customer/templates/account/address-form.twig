@@ -225,6 +225,7 @@
                     attrs: { 'data-postcode': '' }
                 }) }}
             </div>
+            {% include 'Magento_Customer::form/custom-attributes.twig' with { attributes: attributes, data: addr, idPrefix: 'addr', formCode: 'customer_address_edit', entity: 'address' } only %}
         </div>
     </section>
 

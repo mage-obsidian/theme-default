@@ -1,0 +1,62 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% import 'Magento_Theme::macros/form.twig' as form %}
+{% set fields = entity == 'address' ? attributes.addressCustomFields(formCode) : attributes.customerCustomFields(formCode) %}
+
+{% if fields is not empty %}
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2" data-custom-attributes>
+        {% for field in fields %}
+            {% set stored = data.getCustomAttribute is defined ? data.getCustomAttribute(field.code) : null %}
+            {% set current = stored ? stored.getValue() : (data.getData is defined ? data.getData(field.code) : '') %}
+            {% set attrs = {'data-custom-attribute': ''} %}
+            {% if field.minlength is defined %}
+                {% set attrs = attrs|merge({
+                    minlength: field.minlength,
+                    'data-error-minlength': __('Please use at least %1 characters.', field.minlength)
+                }) %}
+            {% endif %}
+            {% if field.maxlength is defined %}
+                {% set attrs = attrs|merge({
+                    maxlength: field.maxlength,
+                    'data-error-maxlength': __('Please use no more than %1 characters.', field.maxlength)
+                }) %}
+            {% endif %}
+            {% set id = idPrefix ~ '-' ~ field.code|replace({'_': '-'}) %}
+
+            {% if field.frontendInput == 'textarea' %}
+                {{ form.field({name: field.code, id: id, label: field.label, type: 'textarea', value: current, required: field.required, attrs: attrs}) }}
+            {% elseif field.frontendInput == 'select' %}
+                {% set choices = [{value: '', label: ''}]|merge(field.options) %}
+                {{ form.field({name: field.code, id: id, label: field.label, type: 'select', options: choices, value: current, required: field.required, attrs: attrs}) }}
+            {% elseif field.frontendInput == 'boolean' %}
+                {% set choices = [{value: '', label: ''}, {value: '1', label: __('Yes')}, {value: '0', label: __('No')}] %}
+                {{ form.field({name: field.code, id: id, label: field.label, type: 'select', options: choices, value: current, required: field.required, attrs: attrs}) }}
+            {% elseif field.frontendInput == 'multiselect' %}
+                {% set selected = current is iterable ? current : (current ? current|split(',') : []) %}
+                <div class="field">
+                    <label class="field__label" for="{{ id }}">
+                        {{- field.label -}}
+                        {%- if field.required %}<span class="field__required" aria-hidden="true">*</span>{% endif -%}
+                    </label>
+                    <select class="field__control" id="{{ id }}" name="{{ field.code }}[]" multiple
+                            {% if field.required %}required aria-required="true"{% endif %}
+                            aria-describedby="{{ id }}-error"
+                            data-custom-attribute>
+                        {% for option in field.options %}
+                            <option value="{{ option.value|escape_html_attr }}"{% if option.value in selected %} selected{% endif %}>{{ option.label }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="field__error" id="{{ id }}-error" role="alert"></p>
+                </div>
+            {% elseif field.frontendInput == 'date' %}
+                {{ form.field({name: field.code, id: id, label: field.label, type: 'date', value: current, required: field.required, attrs: attrs}) }}
+            {% else %}
+                {{ form.field({name: field.code, id: id, label: field.label, type: 'text', value: current, required: field.required, attrs: attrs}) }}
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}
