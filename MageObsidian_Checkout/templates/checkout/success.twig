@@ -1,0 +1,11 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set purchaseJson = block.getPurchasePayload() ? block.getPurchasePayload().toJson() : '' %}
+{% if purchaseJson != '' %}
+    <script type="application/json" data-analytics-purchase>{{ purchaseJson|raw }}</script>
+    {{ script('MageObsidian_Storefront::js/analytics-dom') }}
+{% endif %}

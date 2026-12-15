@@ -1,0 +1,10 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set details = block.getChildHtml() %}
+{% if details|trim != '' %}
+    <section class="checkout-result-details" data-checkout-result-details>{{ details|raw }}</section>
+{% endif %}

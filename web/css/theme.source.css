@@ -358,7 +358,7 @@ html {
     align-items: center;
     justify-content: flex-end;
     min-height: var(--mo-account-slot-height, 1.5rem);
-    min-width: var(--mo-account-guest-width, 12.5rem);
+    min-width: var(--mo-account-guest-width, 15rem);
   }
 
   :root[data-mo-auth="1"] .header-account {
