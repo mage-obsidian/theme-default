@@ -4,6 +4,7 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% import 'Magento_Theme::macros/analytics.twig' as analytics %}
 {% set products = block.getProductCollection() %}
 
 {% if products and products.count() %}
@@ -15,7 +16,8 @@
         <ol data-carousel-strip
             class="mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4
                    [scrollbar-width:thin] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            aria-label="{{ (block.getTitle() ?: __('Products'))|escape_html_attr }}">
+            aria-label="{{ (block.getTitle() ?: __('Products'))|escape_html_attr }}"
+            {{ analytics.list({ listId: 'widget-products', listName: block.getTitle() ?: 'Products' }) }}>
             {% for product in products.getItems() %}
                 <li data-carousel-item
                     class="product-item w-[70%] shrink-0 snap-start sm:w-[45%] lg:w-[23%]">

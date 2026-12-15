@@ -12,6 +12,7 @@
    The card reads its helpers off the block, and a widget block is built by the
    widget system rather than by a layout, so the plugin that swaps this template
    hands the card view model over with it. #}
+{% import 'Magento_Theme::macros/analytics.twig' as analytics %}
 {% set products = block.getProductCollection() %}
 
 {% if products and products.count() %}
@@ -26,7 +27,8 @@
            the block cache does not replay — so a cached widget would come back
            with a stylesheet the browser drops. #}
         <ol class="products-grid mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4"
-            aria-label="{{ (block.getTitle() ?: __('Products'))|escape_html_attr }}">
+            aria-label="{{ (block.getTitle() ?: __('Products'))|escape_html_attr }}"
+            {{ analytics.list({ listId: 'widget-products', listName: block.getTitle() ?: 'Products' }) }}>
             {% for product in products.getItems() %}
                 <li class="product-item">
                     {% include 'Magento_Catalog::product/card.twig' with { product: product, index: loop.index0, eager_count: 0, priority_count: 0 } %}

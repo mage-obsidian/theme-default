@@ -9,7 +9,9 @@
   vitreous dark field, Bodoni display, the signature `sheen` overlay. Frames the
   framework pitch with two entry points — the docs and the source.
 #}
-<section class="showcase-bleed sheen relative isolate overflow-hidden bg-obsidian-950 text-on-obsidian">
+{% import 'Magento_Theme::macros/analytics.twig' as analytics %}
+{% set heroPromotion = { promotionId: 'home-hero', promotionName: 'Home hero', creativeSlot: 'home_hero' } %}
+<section class="showcase-bleed sheen relative isolate overflow-hidden bg-obsidian-950 text-on-obsidian" {{ analytics.list(heroPromotion) }}>
     <div class="relative z-10 mx-auto max-w-shell px-6 py-28 md:px-8 md:py-40">
         <p class="font-mono uppercase tracking-spaced text-on-obsidian-soft text-eyebrow">
             {{ __('Vite · TailwindCSS · Vue · Twig') }}
@@ -22,11 +24,13 @@
         </p>
         <div class="mt-10 flex flex-wrap items-center gap-4">
             <a href="https://mage-obsidian.jeanmarcos.dev/" target="_blank" rel="noopener"
-               class="btn btn--lg btn--invert gap-3 px-6">
+               class="btn btn--lg btn--invert gap-3 px-6"
+               {{ analytics.item({ id: 'home-hero-docs', name: 'Read the docs', creativeName: 'hero-docs' }) }}>
                 {{ __('Read the docs') }} <span aria-hidden="true">→</span>
             </a>
             <a href="https://github.com/mage-obsidian" target="_blank" rel="noopener"
-               class="btn btn--lg btn--invert-outline gap-3 px-6">
+               class="btn btn--lg btn--invert-outline gap-3 px-6"
+               {{ analytics.item({ id: 'home-hero-github', name: 'View on GitHub', creativeName: 'hero-github' }) }}>
                 {{ __('View on GitHub') }} <span aria-hidden="true">→</span>
             </a>
         </div>

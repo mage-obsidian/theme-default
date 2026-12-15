@@ -15,6 +15,7 @@
   works with no JS and is progressively enhanced by cart-actions.js. Products
   that need options route to the PDP.
 #}
+{% import 'Magento_Theme::macros/analytics.twig' as analytics %}
 {% set url = product.getProductUrl() %}
 {#
   The list is rendered by the core ListProduct block, which is NOT a MageObsidian
@@ -25,7 +26,7 @@
 {% set is_eager = position is not null and position < eager_count|default(0) %}
 {% set is_priority = position is not null and position < priority_count|default(0) %}
 {% set media = block.getCard().getImage(product, 'category_page_grid') %}
-<article class="product-card group flex h-full flex-col">
+<article class="product-card group flex h-full flex-col" {{ analytics.product(product, index|default(null)) }}>
     <div class="product-card__media-wrap relative">
         <a href="{{ url|escape_url }}" class="product-card__media relative block aspect-[4/5] overflow-hidden rounded-edge bg-alabaster-deep" tabindex="-1">
             {{ image(media.src, {

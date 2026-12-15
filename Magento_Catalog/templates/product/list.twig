@@ -16,7 +16,12 @@
   branch, or a filter combination with no results would leave nothing to swap back.
   Without that module installed it is an inert attribute.
 #}
+{% import 'Magento_Theme::macros/analytics.twig' as analytics %}
 {% set products = block.getLoadedProductCollection() %}
+{% set listingCategory = block.getLayer() ? block.getLayer().getCurrentCategory() : null %}
+{% set listing = block.getNameInLayout() == 'search_result_list'
+    ? { listId: 'search', listName: 'Search Results' }
+    : { listId: 'category-' ~ (listingCategory ? listingCategory.getId() : 'all'), listName: listingCategory ? listingCategory.getName() : '' } %}
 <div data-obsidian-section="listing">
     {% if not products.count() %}
         <div class="message info empty py-16 text-center font-mono text-sm uppercase tracking-label text-ink-soft">
@@ -35,7 +40,7 @@
         }), {})) }}
 
         <ol class="products-grid grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4"
-            aria-label="{{ __('Products')|escape_html_attr }}">
+            aria-label="{{ __('Products')|escape_html_attr }}" {{ analytics.list(listing) }}>
             {% for product in products %}
                 <li class="product-item product-item--{{ product.getId() }}">
                     {% include 'Magento_Catalog::product/card.twig' with { product: product, index: loop.index0, eager_count: 2, priority_count: 1 } %}
