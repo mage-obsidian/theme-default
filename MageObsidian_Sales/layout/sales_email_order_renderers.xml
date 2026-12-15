@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!--
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd"
+      design_abstraction="custom">
+    <body>
+        <referenceBlock name="sales.email.order.renderers.bundle">
+            <arguments>
+                <argument name="item_options_vm" xsi:type="object">MageObsidian\Sales\ViewModel\ItemOptions</argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

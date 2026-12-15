@@ -22,4 +22,6 @@
             {% endif %}
         {% endfor %}
     </table>
+    {% set pickupDetails = block.getPickupDetails() %}
+    {% include 'Magento_Sales::email/pickup-details.twig' with { pickup: pickupDetails ? pickupDetails.getForOrder(order) : null } only %}
 {% endif %}

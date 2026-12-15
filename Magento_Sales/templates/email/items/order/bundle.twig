@@ -5,10 +5,35 @@
  SPDX-License-Identifier: MIT
 #}
 {% set parent = block.getItem() %}
-{% set rows = [parent]|merge(parent.getChildrenItems()) %}
-{% set previousOption = '' %}
-{% for row in rows %}
-    {% if row.getParentItem() %}
+{% set order = parent.getOrder() %}
+{% set itemOptionsVm = block.getData('item_options_vm') %}
+{% set groups = itemOptionsVm ? itemOptionsVm.getGroupedChildren(parent) : [] %}
+<tr class="bundle-item bundle-parent">
+    <td class="item-info">
+        <p class="product-name">{{ parent.getName() }}</p>
+        <p class="sku">{{ __('SKU') }}: {{ block.getSku(parent) }}</p>
+    </td>
+    <td class="item-qty">{{ parent.getQtyOrdered() + 0 }}</td>
+    <td class="item-price">{{ block.getItemPrice(parent)|raw }}</td>
+</tr>
+{% if groups is not empty %}
+    {% for group in groups %}
+        {% if group.label %}
+            <tr class="bundle-option-label">
+                <td colspan="3" class="bundle-group-title"><strong><em>{{ group.label }}</em></strong></td>
+            </tr>
+        {% endif %}
+        {% for selection in group.selections %}
+            <tr class="bundle-item bundle-option-value">
+                <td class="item-info bundle-group-selection" colspan="3">
+                    <p>{{ selection.qty|round }} × {{ selection.name }}{% if selection.price %} — {{ order.formatPrice(selection.price)|raw }}{% endif %}</p>
+                </td>
+            </tr>
+        {% endfor %}
+    {% endfor %}
+{% else %}
+    {% set previousOption = '' %}
+    {% for row in parent.getChildrenItems() %}
         {% set attributes = block.getSelectionAttributes(row) %}
         {% if previousOption != attributes.option_id %}
             <tr class="bundle-option-label">
@@ -19,17 +44,8 @@
         <tr class="bundle-item bundle-option-value">
             <td class="item-info" colspan="3"><p>{{ block.getValueHtml(row)|raw }}</p></td>
         </tr>
-    {% else %}
-        <tr class="bundle-item bundle-parent">
-            <td class="item-info">
-                <p class="product-name">{{ row.getName() }}</p>
-                <p class="sku">{{ __('SKU') }}: {{ block.getSku(row) }}</p>
-            </td>
-            <td class="item-qty">{{ row.getQtyOrdered() + 0 }}</td>
-            <td class="item-price">{{ block.getItemPrice(row)|raw }}</td>
-        </tr>
-    {% endif %}
-{% endfor %}
+    {% endfor %}
+{% endif %}
 {% set options = block.getItemOptions() %}
 {% if options or parent.getDescription() %}
     <tr>

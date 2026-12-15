@@ -1,15 +1,19 @@
 {#
  This file is part of the MageObsidian - Default Theme project.
 
- SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
 {# Order confirmation email items. Mirrors Magento_Sales::email/items.phtml,
    keeping the email CSS classes (styled by the transactional email, not the
    design system — no Tailwind/islands in mail). `block` is the core Email\Items
-   block. Gift messages are handled in the Gift Message wave. #}
+   block. #}
 {% set order = block.getOrder() %}
 {% if order %}
+    {% set giftMessage = block.getGiftMessage() %}
+    {% set pickupDetails = block.getPickupDetails() %}
+    {% set orderGift = giftMessage ? giftMessage.getOrderMessageView(order) : null %}
+    {% set pickup = pickupDetails ? pickupDetails.getForOrder(order) : null %}
     <table class="email-items">
         <thead>
             <tr>
@@ -20,9 +24,21 @@
         </thead>
         {% for item in order.getAllItems() %}
             {% if not item.getParentItem() %}
-                <tbody>{{ block.getItemHtml(item)|raw }}</tbody>
+                {% set itemGift = giftMessage ? giftMessage.getItemMessageView(item) : null %}
+                <tbody>
+                    {{ block.getItemHtml(item)|raw }}
+                    {% if itemGift %}
+                        <tr>
+                            <td class="item-info" colspan="3">
+                                {% include 'Magento_Sales::email/gift-message.twig' with { message: itemGift } only %}
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
             {% endif %}
         {% endfor %}
         <tfoot class="order-totals">{{ child_html('order_totals')|raw }}</tfoot>
     </table>
+    {% include 'Magento_Sales::email/gift-message.twig' with { message: orderGift, order_level: true } only %}
+    {% include 'Magento_Sales::email/pickup-details.twig' with { pickup: pickup } only %}
 {% endif %}

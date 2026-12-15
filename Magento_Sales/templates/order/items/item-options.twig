@@ -11,7 +11,7 @@
    `downloadable_links` is an OPTIONAL ViewModel contributed by MageObsidian_
    Downloadable on the order/invoice host blocks — absent (null) elsewhere. #}
 {% set options = item_options.getOptions(item) %}
-{% set children = item_options.getChildren(item) %}
+{% set groups = item_options.getGroupedChildren(item) %}
 {% set downloadable = block.getDownloadableLinks() %}
 {% set links = downloadable ? downloadable.getLinks(item) : [] %}
 {# Fixed Product Tax (WEEE) applied to the line; hidden on shipments (no price). #}
@@ -20,7 +20,7 @@
    the order-view host blocks — absent (null) elsewhere. #}
 {% set giftMessage = block.getGiftMessage() %}
 {% set itemGift = giftMessage ? giftMessage.getItemMessage(item) : null %}
-{% if options is not empty or children is not empty or links is not empty or fpt > 0 or (itemGift and itemGift.message) %}
+{% if options is not empty or groups is not empty or links is not empty or fpt > 0 or (itemGift and itemGift.message) %}
     <dl class="mt-1.5 space-y-0.5 text-xs text-ink-soft">
         {% for option in options %}
             <div class="flex gap-1.5">
@@ -28,10 +28,12 @@
                 <dd>{{ option.value }}</dd>
             </div>
         {% endfor %}
-        {% for child in children %}
-            <div class="flex gap-1.5">
-                <dt class="text-ash-500">{{ child.qty|round }} ×</dt>
-                <dd>{{ child.name }}{% if child.price and show_price|default(true) %} — {{ order.formatPrice(child.price)|raw }}{% endif %}</dd>
+        {% for group in groups %}
+            <div>
+                {% if group.label %}<dt class="text-ash-500">{{ group.label }}:</dt>{% endif %}
+                {% for selection in group.selections %}
+                    <dd>{{ selection.qty|round }} × {{ selection.name }}{% if selection.price and show_price|default(true) %} — {{ order.formatPrice(selection.price)|raw }}{% endif %}</dd>
+                {% endfor %}
             </div>
         {% endfor %}
         {% if links is not empty %}

@@ -1,0 +1,157 @@
+/*
+ * This file is part of the MageObsidian - Default Theme project.
+ *
+ * SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ * SPDX-License-Identifier: MIT
+ */
+body,
+table,
+td,
+a {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
+table,
+td {
+    mso-table-lspace: 0;
+    mso-table-rspace: 0;
+}
+
+img {
+    -ms-interpolation-mode: bicubic;
+}
+
+body {
+    width: 100% !important;
+    min-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+a[x-apple-data-detectors] {
+    color: inherit !important;
+    font-size: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+}
+
+u + #body a {
+    color: inherit;
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-decoration: none;
+}
+
+@media only screen and (max-width: 640px) {
+    .main {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+    }
+
+    .main-content,
+    .header,
+    .footer {
+        padding: 16px !important;
+    }
+
+    h1 {
+        font-size: 22px !important;
+    }
+
+    h2 {
+        font-size: 18px !important;
+    }
+
+    .email-items th,
+    .email-items td {
+        padding: 8px !important;
+    }
+
+    .email-items .item-price,
+    .email-items .item-subtotal {
+        display: none !important;
+    }
+
+    .email-totals td,
+    .email-totals th,
+    .order-totals td,
+    .order-totals th {
+        padding: 6px 8px !important;
+    }
+
+    table.button,
+    table.button td,
+    table.button a,
+    .button,
+    a.button,
+    .action.primary {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .stack-column,
+    .stack-column td {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .logo {
+        max-width: 160px !important;
+    }
+
+    .email-items .item-sku {
+        display: none !important;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    body,
+    .wrapper {
+        background-color: #08070b !important;
+        color: #eceaf0 !important;
+    }
+
+    .main,
+    .header {
+        background-color: #16151d !important;
+        border-color: #2e2b39 !important;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+        color: #eceaf0 !important;
+    }
+
+    a {
+        color: #cfe0dc !important;
+    }
+
+    .email-items th {
+        background-color: #211f2a !important;
+        color: #eceaf0 !important;
+    }
+
+    .email-items td {
+        border-color: #2e2b39 !important;
+    }
+
+    .gift-message,
+    .pickup-details {
+        background-color: #211f2a !important;
+        color: #eceaf0 !important;
+    }
+}

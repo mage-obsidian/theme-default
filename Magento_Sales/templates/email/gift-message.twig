@@ -1,0 +1,23 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% if message %}
+    <table class="gift-message{{ order_level|default(false) ? ' gift-message-order' : '' }}" role="presentation">
+        <tr>
+            <td>
+                <p class="gift-message-title">{{ __('Gift Message') }}</p>
+                {% if message.sender or message.recipient %}
+                    <p class="gift-message-meta">
+                        {% if message.sender %}{{ __('From') }}: {{ message.sender }}{% endif %}
+                        {% if message.sender and message.recipient %} · {% endif %}
+                        {% if message.recipient %}{{ __('To') }}: {{ message.recipient }}{% endif %}
+                    </p>
+                {% endif %}
+                <p class="gift-message-body">{{ message.message|nl2br }}</p>
+            </td>
+        </tr>
+    </table>
+{% endif %}

@@ -1,0 +1,18 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% if pickup %}
+    <table class="pickup-details" role="presentation">
+        <tr>
+            <td>
+                <p class="pickup-details-title">{{ __('Pickup store') }}</p>
+                {% if pickup.name %}<p class="pickup-details-name">{{ pickup.name }}</p>{% endif %}
+                {% if pickup.address %}<p class="pickup-details-address">{{ pickup.address }}</p>{% endif %}
+                {% if pickup.phone %}<p class="pickup-details-address">{{ __('Phone') }}: {{ pickup.phone }}</p>{% endif %}
+            </td>
+        </tr>
+    </table>
+{% endif %}
