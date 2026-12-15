@@ -1,0 +1,17 @@
+{#
+ This file is part of the MageObsidian - Checkout project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set handover = block.getHandover() %}
+<section class="mx-auto flex max-w-xl flex-col gap-6 py-16" data-handover-post>
+    <h1 class="font-mono text-xs uppercase tracking-label text-ink-soft">{{ __('Continue to payment') }}</h1>
+    <p class="text-sm text-ink-soft">{{ __('You are about to be taken to your payment provider to complete the order.') }}</p>
+    <form method="post" action="{{ handover.getAction() }}" data-handover-form>
+        {% for name, value in handover.getFields() %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+        <button type="submit" class="btn btn--solid btn--lg btn--block lg:w-fit" data-handover-submit>{{ __('Continue to payment') }}</button>
+    </form>
+</section>
