@@ -1,0 +1,24 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set pickupDetails = block.getPickupDetails() %}
+{% set pickup = pickupDetails ? pickupDetails.getForLastOrder() : null %}
+{% if pickup %}
+    <section class="checkout-pickup-details mt-8 rounded-edge border border-ash-200 bg-alabaster-raised p-6 text-left" aria-labelledby="checkout-pickup-title" data-checkout-pickup-details>
+        <h2 id="checkout-pickup-title" class="eyebrow">{{ __('Pickup store') }}</h2>
+        {% if pickup.name %}<p class="mt-3 font-display text-lg text-ink">{{ pickup.name }}</p>{% endif %}
+        {% if pickup.lines is not empty %}
+            <address class="mt-2 text-sm not-italic text-ink-soft">
+                {% for line in pickup.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+            </address>
+        {% endif %}
+        {% if pickup.phone %}
+            <p class="mt-2 font-mono text-eyebrow text-ink-soft">
+                {{ __('Phone') }}: <a href="tel:{{ pickup.phone|replace({' ': '', '-': '', '(': '', ')': ''}) }}" class="text-ink underline">{{ pickup.phone }}</a>
+            </p>
+        {% endif %}
+    </section>
+{% endif %}

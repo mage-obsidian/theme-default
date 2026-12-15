@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="checkout.result.details">
+            <block class="MageObsidian\ModernFrontend\Block\Template" name="checkout.result.pickup"
+                   template="MageObsidian_InventoryInStorePickup::checkout/pickup-details.twig" cacheable="false">
+                <arguments>
+                    <argument name="pickup_details" xsi:type="object">MageObsidian\InventoryInStorePickup\ViewModel\OrderPickupDetails</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>
