@@ -17,7 +17,7 @@
             aria-label="{{ (switcher.getCurrentLabel() ? switcher.getCurrentLabel() ~ ' — ' ~ srLabel : srLabel)|escape_html_attr }}"
     >
         {{ switcher.getCurrentLabel() }}
-        <span class="transition-transform group-open:rotate-180 [&_svg]:size-3">{{ hero_icon('chevron-down', 'outline', '24') }}</span>
+        <span class="transition-transform group-open:rotate-180 [&_svg]:size-3">{{ hero_icon('chevron-down', 'outline', '24', '', true) }}</span>
     </summary>
 
     <ul

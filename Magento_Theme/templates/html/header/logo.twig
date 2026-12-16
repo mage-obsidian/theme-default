@@ -19,6 +19,6 @@
     </a>
 {% else %}
     <a href="{{ block.getUrl('') }}"
-       class="font-display text-base font-semibold tracking-mono text-ink min-[360px]:text-lg sm:text-2xl sm:tracking-label"
+       class="inline-block min-w-[7em] whitespace-nowrap font-display text-base font-semibold leading-none tracking-mono text-ink min-[360px]:text-lg sm:text-2xl sm:tracking-label"
        aria-label="{{ __('%1 — home', brand)|escape_html_attr }}">{{ brand }}</a>
 {% endif %}

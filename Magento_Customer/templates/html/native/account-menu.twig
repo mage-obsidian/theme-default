@@ -15,7 +15,7 @@
 </span>
 <div class="account-auth relative items-center gap-1">
     <a href="{{ acc.getAccountUrl()|escape_url }}" data-section-text="customer:firstname" class="whitespace-nowrap font-mono text-eyebrow uppercase tracking-mono text-ink-soft transition-colors hover:text-ink">{{ accountLabel }}</a>
-    <button type="button" data-layer-trigger popovertarget="account-panel" aria-label="{{ __('Account menu')|escape_html_attr }}" class="layer-trigger inline-flex h-6 w-5 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-3 w-3 transition-transform') }}</button>
+    <button type="button" data-layer-trigger popovertarget="account-panel" aria-label="{{ __('Account menu')|escape_html_attr }}" class="layer-trigger inline-flex h-6 w-5 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-3 w-3 transition-transform', true) }}</button>
     <ul id="account-panel" popover="auto" data-layer-panel data-layer-align="end" aria-label="{{ accountLabel|escape_html_attr }}" class="layer-panel min-w-[10rem] max-w-[18rem] rounded-edge border border-ash-200 bg-alabaster py-1 shadow-xl">
             <li><a href="{{ acc.getAccountUrl()|escape_url }}" class="{{ itemClass }}">{{ __('My Account') }}</a></li>
             <li><a href="{{ acc.getOrdersUrl()|escape_url }}" class="{{ itemClass }}">{{ __('My Orders') }}</a></li>

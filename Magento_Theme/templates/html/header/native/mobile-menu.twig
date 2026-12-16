@@ -18,12 +18,12 @@
 {% endif %}
 {% set linkClass = 'flex items-center gap-3 rounded-edge px-3 py-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink' %}
 <div class="lg:hidden">
-    <button type="button" data-dialog-open command="show-modal" commandfor="mobile-menu" aria-haspopup="dialog" aria-label="{{ menuLabel|escape_html_attr }}" class="-ml-1 inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('bars-3', 'outline', '24', 'h-6 w-6') }}</button>
+    <button type="button" data-dialog-open command="show-modal" commandfor="mobile-menu" aria-haspopup="dialog" aria-label="{{ menuLabel|escape_html_attr }}" class="-ml-1 inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('bars-3', 'outline', '24', 'h-6 w-6', true) }}</button>
     <dialog id="mobile-menu" class="mobile-menu" closedby="any" data-layer-dialog aria-label="{{ menuLabel|escape_html_attr }}">
         <div class="flex h-full flex-col overflow-y-auto overscroll-contain">
             <div class="flex items-center justify-between border-b border-ash-200 px-5 py-4">
                 <a href="{{ block.getBaseUrl()|escape_url }}" class="font-display text-xl tracking-label text-ink">{{ block.getVar('branding/name', 'Magento_Theme') }}</a>
-                <button type="button" data-dialog-close command="close" commandfor="mobile-menu" aria-label="{{ __('Close')|escape_html_attr }}" class="inline-flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('x-mark', 'outline', '24', 'h-5 w-5') }}</button>
+                <button type="button" data-dialog-close command="close" commandfor="mobile-menu" aria-label="{{ __('Close')|escape_html_attr }}" class="inline-flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('x-mark', 'outline', '24', 'h-5 w-5', true) }}</button>
             </div>
 
             <div data-dialog-notices role="alert"></div>
@@ -48,7 +48,7 @@
                             {%- if link.children is defined and link.children is not empty -%}
                                 <div class="flex items-center">
                                     <a href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="flex-1 rounded-edge px-3 py-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink">{{ link.label }}</a>
-                                    <button type="button" data-accordion-toggle aria-controls="mobile-menu-section-{{ loop.index0 }}" aria-expanded="false" aria-label="{{ __('Show %1 submenu', link.label)|escape_html_attr }}" class="accordion-toggle inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-4 w-4 transition-transform') }}</button>
+                                    <button type="button" data-accordion-toggle aria-controls="mobile-menu-section-{{ loop.index0 }}" aria-expanded="false" aria-label="{{ __('Show %1 submenu', link.label)|escape_html_attr }}" class="accordion-toggle inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-4 w-4 transition-transform', true) }}</button>
                                 </div>
                                 <ul id="mobile-menu-section-{{ loop.index0 }}" class="flex flex-col" hidden>
                                     {%- for child in link.children -%}
@@ -77,8 +77,8 @@
                     {% for util in utilities %}
                         <a href="{{ util.url|escape_url }}" class="{{ linkClass }}">
                             <span class="{{ util.kind }}-count relative inline-flex items-center">
-                                {{ hero_icon(util.icon, 'outline', '24', 'h-5 w-5') }}
-                                <span class="{{ util.kind }}-count__badge mo-badge" aria-hidden="true" data-section-count="{{ util.section }}" hidden></span>
+                                {{ hero_icon(util.icon, 'outline', '24', 'h-5 w-5', true) }}
+                                <span class="{{ util.kind }}-count__badge mo-badge" aria-hidden="true" data-section-count="{{ util.section }}"></span>
                                 <span class="sr-only" data-section-label="{{ util.section }}" data-section-template="{count} {{ util.suffix|escape_html_attr }}"></span>
                             </span>
                             {{ util.label }}

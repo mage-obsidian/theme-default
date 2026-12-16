@@ -25,7 +25,7 @@
         {%- else -%}
             <div data-nav-item data-nav-index="{{ loop.index0 }}" data-layer-hover class="relative inline-flex items-center gap-1">
                 <a href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ link.label }}</a>
-                <button type="button" data-layer-trigger popovertarget="nav-panel-{{ loop.index0 }}" aria-label="{{ __('Show %1 submenu', link.label)|escape_html_attr }}" class="layer-trigger inline-flex h-6 w-5 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-3 w-3 transition-transform') }}</button>
+                <button type="button" data-layer-trigger popovertarget="nav-panel-{{ loop.index0 }}" aria-label="{{ __('Show %1 submenu', link.label)|escape_html_attr }}" class="layer-trigger inline-flex h-6 w-5 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-3 w-3 transition-transform', true) }}</button>
                 <ul id="nav-panel-{{ loop.index0 }}" popover="auto" data-layer-panel aria-label="{{ link.label|escape_html_attr }}" class="layer-panel min-w-[12rem] rounded-edge border border-ash-200 bg-alabaster py-1 text-ink-soft shadow-xl">
                         {%- for child in link.children -%}
                             <li>
@@ -44,7 +44,7 @@
         {%- endif -%}
     {%- endfor -%}
     <div data-nav-more class="relative">
-        <button type="button" data-layer-trigger popovertarget="nav-more-panel" class="layer-trigger inline-flex items-center gap-1 whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ moreLabel }} {{ hero_icon('chevron-down', 'outline', '24', 'h-3.5 w-3.5 transition-transform') }}</button>
+        <button type="button" data-layer-trigger popovertarget="nav-more-panel" class="layer-trigger inline-flex items-center gap-1 whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ moreLabel }} {{ hero_icon('chevron-down', 'outline', '24', 'h-3.5 w-3.5 transition-transform', true) }}</button>
         <ul id="nav-more-panel" popover="auto" data-layer-panel data-layer-align="end" aria-label="{{ moreLabel|escape_html_attr }}" class="layer-panel min-w-[11rem] rounded-edge border border-ash-200 bg-alabaster py-1 text-ink-soft shadow-xl">
                 {%- for link in links -%}
                     <li data-nav-overflow-index="{{ loop.index0 }}">

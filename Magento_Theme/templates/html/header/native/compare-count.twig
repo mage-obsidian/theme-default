@@ -6,8 +6,8 @@
 #}
 {% set label = __('in your compare list') %}
 <span class="compare-count relative inline-flex items-center">
-    {{ hero_icon('view-columns', 'outline', '24', 'h-5 w-5') }}
-    <span class="compare-count__badge mo-badge" aria-hidden="true" data-section-count="compare-products:items" hidden></span>
+    {{ hero_icon('view-columns', 'outline', '24', 'h-5 w-5', true) }}
+    <span class="compare-count__badge mo-badge" aria-hidden="true" data-section-count="compare-products:items"></span>
     <span class="sr-only" data-section-label="compare-products:items" data-section-template="{count} {{ label|escape_html_attr }}">{{ __('Compare Products') }}</span>
 </span>
 {{ script('MageObsidian_Storefront::js/section-bindings') }}

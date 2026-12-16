@@ -774,3 +774,13 @@ main#maincontent.page-main--full-width {
 .category-sale .breadcrumbs {
   display: none;
 }
+
+.mo-badge:empty {
+  display: none;
+}
+
+:root[data-mo-count-cart="1"] .cart-count__badge:empty,
+:root[data-mo-count-wishlist="1"] .wishlist-count__badge:empty,
+:root[data-mo-count-compare="1"] .compare-count__badge:empty {
+  display: inline-flex;
+}

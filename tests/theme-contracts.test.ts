@@ -295,10 +295,51 @@ describe("native header", () => {
         }
     });
 
-    it("hides the badge until a count arrives", () => {
+    it("ships the badge without the hidden attribute and lets CSS govern its first paint", () => {
         for (const kind of ["cart", "wishlist", "compare"]) {
-            expect(native(`Magento_Theme/templates/html/header/native/${kind}-count.twig`)).toMatch(/data-section-count="[^"]+" hidden>/);
+            const source = native(`Magento_Theme/templates/html/header/native/${kind}-count.twig`);
+
+            expect(source).toMatch(/data-section-count="[^"]+"><\/span>/);
+            expect(source).not.toMatch(/mo-badge[^>]*\shidden/);
+            expect(css()).toContain(`:root[data-mo-count-${kind}="1"] .${kind}-count__badge:empty`);
         }
+        expect(native("Magento_Theme/templates/html/header/native/mobile-menu.twig")).not.toMatch(/mo-badge[^>]*\shidden/);
+        expect(css()).toMatch(/\.mo-badge:empty \{\s*display: none;/);
+    });
+
+    it("adopts the nav overflow styles synchronously right after the primary nav", () => {
+        expect(read("Magento_Theme/templates/html/header.twig")).toMatch(/child_html\('primary_nav'\) \}\}\s*\{\{ adopt_fragment_styles\(\) \}\}/);
+    });
+
+    it.each([
+        "Magento_Theme/templates/html/header/native/primary-nav.twig",
+        "Magento_Theme/templates/html/header/native/cart-count.twig",
+        "Magento_Theme/templates/html/header/native/wishlist-count.twig",
+        "Magento_Theme/templates/html/header/native/compare-count.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu.twig",
+        "Magento_Search/templates/search-form/native.twig",
+        "Magento_Customer/templates/html/native/account-menu.twig",
+        "Magento_Theme/templates/html/header/appearance-switcher.twig",
+        "Magento_Theme/templates/html/header/switcher.twig",
+    ])("%s renders every header icon inline", (path) => {
+        const calls = withoutTwigComments(read(path)).match(/hero_icon\([^)]*\)/g) ?? [];
+
+        expect(calls.length).toBeGreaterThan(0);
+        for (const call of calls) {
+            expect(call).toMatch(/, true\)$/);
+        }
+    });
+
+    it("reserves a stable box for the text wordmark", () => {
+        const logo = read("Magento_Theme/templates/html/header/logo.twig");
+
+        expect(logo).toMatch(/class="inline-block min-w-\[7em\] whitespace-nowrap[^"]*leading-none/);
+    });
+
+    it("blocks the first render on the header end anchor", () => {
+        expect(read("Magento_Theme/templates/html/head/header-expect.twig")).toContain('<link rel="expect" href="#obsidian-header-end" blocking="render">');
+        expect(read("Magento_Theme/layout/default.xml")).toContain('Magento_Theme::html/head/header-expect.twig');
+        expect(withoutTwigComments(read("Magento_Theme/templates/html/header.twig")).trimEnd()).toMatch(/<span id="obsidian-header-end" hidden><\/span>$/);
     });
 
     it("gives every header block and the toast host the header mode through the layout", () => {
