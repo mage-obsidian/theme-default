@@ -84,6 +84,16 @@ describe("storefront wiring", () => {
     });
 });
 
+describe("dialog notices", () => {
+    it("declares a notice region in the filter panel dialog before its content", () => {
+        const view = read("Magento_LayeredNavigation/templates/layer/view.twig");
+        const dialog = view.slice(view.indexOf("<dialog"), view.indexOf("</dialog>"));
+
+        expect(dialog).toContain('<div data-dialog-notices role="alert"></div>');
+        expect(dialog.indexOf("data-dialog-notices")).toBeLessThan(dialog.indexOf('<nav class="ln"'));
+    });
+});
+
 describe("order communications", () => {
     it("renders order and item gift messages in the order email without empty containers", () => {
         const items = read("Magento_Sales/templates/email/items.twig");
