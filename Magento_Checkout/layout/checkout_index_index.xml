@@ -10,6 +10,7 @@
     <body>
         <referenceBlock name="obsidian.primary_nav" remove="true"/>
         <referenceBlock name="obsidian.mobile_menu" remove="true"/>
+        <referenceBlock name="obsidian.mobile_menu_dialog" remove="true"/>
         <referenceBlock name="obsidian.search" remove="true"/>
         <referenceBlock name="obsidian.wishlist_count" remove="true"/>
         <referenceBlock name="obsidian.compare_count" remove="true"/>

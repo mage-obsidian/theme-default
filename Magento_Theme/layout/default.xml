@@ -158,6 +158,17 @@
                     <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
                 </arguments>
             </block>
+            <block class="MageObsidian\Storefront\Block\Navigation" name="obsidian.mobile_menu_dialog"
+                   template="Magento_Theme::html/header/native/mobile-menu-dialog.twig" ttl="3600">
+                <arguments>
+                    <argument name="navigation" xsi:type="object">MageObsidian\Storefront\ViewModel\Navigation</argument>
+                    <argument name="max_depth" xsi:type="number">2</argument>
+                    <argument name="store_switcher" xsi:type="object">MageObsidian\Storefront\ViewModel\StoreSwitcher</argument>
+                    <argument name="currency_switcher" xsi:type="object">MageObsidian\Storefront\ViewModel\CurrencySwitcher</argument>
+                    <argument name="account_state" xsi:type="object">MageObsidian\Customer\ViewModel\AccountState</argument>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+                </arguments>
+            </block>
         </referenceContainer>
     </body>
 </page>

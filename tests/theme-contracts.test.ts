@@ -189,6 +189,7 @@ describe("native header", () => {
     const natives = [
         "Magento_Theme/templates/html/header/native/primary-nav.twig",
         "Magento_Theme/templates/html/header/native/mobile-menu.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig",
         "Magento_Theme/templates/html/header/native/cart-count.twig",
         "Magento_Theme/templates/html/header/native/wishlist-count.twig",
         "Magento_Theme/templates/html/header/native/compare-count.twig",
@@ -243,11 +244,20 @@ describe("native header", () => {
         expect(source).toContain("block.getOverflow().getStyle(links");
     });
 
-    it("renders the mobile menu as a modal dialog invoked by command, with the notice region", () => {
+    it("keeps only the trigger button inside the header", () => {
         const source = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
 
-        expect(source).toContain('command="show-modal" commandfor="mobile-menu"');
+        expect(source).toContain('<div class="lg:hidden">');
+        expect(source).toContain('data-dialog-open command="show-modal" commandfor="mobile-menu" aria-haspopup="dialog"');
+        expect(source).toContain("js/header-layers");
+        expect(source).not.toMatch(/<dialog|getNavigation|getStoreSwitcher|getCurrencySwitcher|getAccountState|section-bindings|switch-actions/);
+    });
+
+    it("renders the mobile menu as a modal dialog invoked by command, with the notice region", () => {
+        const source = native("Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig");
+
         expect(source).toContain('<dialog id="mobile-menu"');
+        expect(source).toContain("data-layer-dialog");
         expect(source).toContain('closedby="any"');
         expect(source).toContain('<div data-dialog-notices role="alert"></div>');
         expect(source).toContain('command="close" commandfor="mobile-menu"');
@@ -255,7 +265,7 @@ describe("native header", () => {
     });
 
     it("builds the mobile accordion from buttons that control a hidden region", () => {
-        const source = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+        const source = native("Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig");
 
         expect(source).toMatch(/data-accordion-toggle aria-controls="mobile-menu-section-\{\{ loop\.index0 \}\}" aria-expanded="false"/);
         expect(source).toMatch(/<ul id="mobile-menu-section-\{\{ loop\.index0 \}\}"[^>]*\shidden>/);
@@ -263,11 +273,13 @@ describe("native header", () => {
 
     it("never writes a shopper's data into cacheable markup", () => {
         const account = native("Magento_Customer/templates/html/native/account-menu.twig");
-        const menu = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+        const menu = native("Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig");
+        const trigger = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
 
         expect(account).toContain('data-section-text="customer:firstname"');
         expect(account).not.toMatch(/firstname\s*\}\}|customer\.|getCustomer|session/i);
         expect(menu).not.toMatch(/firstname|getCustomer|session/i);
+        expect(trigger).not.toMatch(/firstname|getCustomer|session/i);
     });
 
     it("ships both account variants and lets data-mo-auth pick one", () => {
@@ -303,7 +315,7 @@ describe("native header", () => {
             expect(source).not.toMatch(/mo-badge[^>]*\shidden/);
             expect(css()).toContain(`:root[data-mo-count-${kind}="1"] .${kind}-count__badge:empty`);
         }
-        expect(native("Magento_Theme/templates/html/header/native/mobile-menu.twig")).not.toMatch(/mo-badge[^>]*\shidden/);
+        expect(native("Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig")).not.toMatch(/mo-badge[^>]*\shidden/);
         expect(css()).toMatch(/\.mo-badge:empty \{\s*display: none;/);
     });
 
@@ -317,6 +329,7 @@ describe("native header", () => {
         "Magento_Theme/templates/html/header/native/wishlist-count.twig",
         "Magento_Theme/templates/html/header/native/compare-count.twig",
         "Magento_Theme/templates/html/header/native/mobile-menu.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig",
         "Magento_Search/templates/search-form/native.twig",
         "Magento_Customer/templates/html/native/account-menu.twig",
         "Magento_Theme/templates/html/header/appearance-switcher.twig",
@@ -349,8 +362,44 @@ describe("native header", () => {
     it("gives every header block and the toast host the header mode through the layout", () => {
         const layout = read("Magento_Theme/layout/default.xml");
 
-        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(8);
+        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(9);
         expect(layout).toContain('<referenceBlock name="obsidian.account_menu">');
+    });
+
+    it("mounts the mobile dialog at the end of the body, after the main content and the header end anchor", () => {
+        const layout = read("Magento_Theme/layout/default.xml");
+        const bodyEnd = layout.slice(layout.indexOf('<referenceContainer name="before.body.end">'));
+        const dialogBlock = bodyEnd.match(/<block [^>]*name="obsidian\.mobile_menu_dialog"[\s\S]*?<\/block>/)?.[0] ?? "";
+        const headerBlock = layout.slice(0, layout.indexOf('<referenceContainer name="before.body.end">'));
+
+        expect(dialogBlock).toContain('class="MageObsidian\\Storefront\\Block\\Navigation"');
+        expect(dialogBlock).toContain('template="Magento_Theme::html/header/native/mobile-menu-dialog.twig"');
+        expect(dialogBlock).toContain('ttl="3600"');
+        for (const argument of ["navigation", "max_depth", "store_switcher", "currency_switcher", "account_state", "header_mode"]) {
+            expect(dialogBlock).toContain(`name="${argument}"`);
+        }
+        expect(dialogBlock).toContain("MageObsidian\\Storefront\\ViewModel\\HeaderMode");
+        expect(headerBlock).not.toContain("obsidian.mobile_menu_dialog");
+        expect(headerBlock).toContain('name="obsidian.mobile_menu"');
+    });
+
+    it("renders the mobile dialog only in native mode and leaves islands mode to the header island", () => {
+        const dialog = read("Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig");
+        const wrapper = read("Magento_Theme/templates/html/header/mobile-menu.twig");
+
+        expect(withoutTwigComments(dialog).trimStart()).toMatch(/^\{% set headerMode = block\.getHeaderMode\(\) %\}\s*\{% if headerMode and headerMode\.isNative\(\) %\}/);
+        expect(dialog.trimEnd().endsWith("{% endif %}")).toBe(true);
+        expect(dialog).toContain("js/header-layers");
+        expect(dialog).toContain("js/section-bindings");
+        expect(dialog).toContain("js/switch-actions");
+        expect(wrapper).toContain("MageObsidian_Storefront::navigation/MobileMenu");
+    });
+
+    it("drops the mobile dialog on checkout together with the mobile menu trigger", () => {
+        const layout = read("Magento_Checkout/layout/checkout_index_index.xml");
+
+        expect(layout).toContain('<referenceBlock name="obsidian.mobile_menu" remove="true"/>');
+        expect(layout).toContain('<referenceBlock name="obsidian.mobile_menu_dialog" remove="true"/>');
     });
 
     it("styles panels with a starting style, anchors behind a feature query and reduced motion", () => {
