@@ -20,7 +20,7 @@
             <button type="submit" aria-label="{{ labels.submit|escape_html_attr }}" class="btn btn--solid btn--icon shrink-0">{{ hero_icon('magnifying-glass', 'outline', '24', 'h-4 w-4') }}</button>
         </form>
         <p class="sr-only" role="status" aria-live="polite" data-search-status></p>
-        <ul style="display:none" role="listbox" aria-label="{{ labels.results|escape_html_attr }}" class="mt-2 max-h-80 overflow-y-auto">{% apply island_if(false) %}{% endapply %}</ul>
+        {% apply island_if(false) %}{% endapply %}
     </div>
 {% endset %}
 <div class="relative">
