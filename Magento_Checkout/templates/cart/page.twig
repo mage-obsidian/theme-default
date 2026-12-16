@@ -47,13 +47,6 @@
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
             <form action="{{ block.getUrl('checkout/cart/updatePost')|escape_url }}" method="post" data-cart-form>
                 {{ block.getBlockHtml('formkey')|raw }}
-                {# A transition name per line, collected into one stylesheet: an
-                   enforcing policy drops a style attribute whatever the nonce,
-                   and with it the animation that tells the shopper which line
-                   moved. #}
-                {{ style_rules(pageItems|reduce((rules, line) => rules|merge({
-                    ('[data-cart-line="' ~ line.id ~ '"]'): 'view-transition-name: cart-line-' ~ line.id
-                }), {})) }}
                 <ul class="divide-y divide-ash-200 border-y border-ash-200">
                     {% for item in pageItems %}
                         <li class="flex gap-4 py-6" data-cart-line="{{ item.id }}">

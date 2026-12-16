@@ -44,7 +44,7 @@
             {{ child_html('tier_price') }}
 
             {% set availability = stock.getAvailability() %}
-            {% if availability and availability.inStock %}
+            {% if not configurable and availability and availability.inStock %}
                 <p class="pdp__availability mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-eyebrow uppercase tracking-label text-ink-soft">
                     <span class="pdp__availability-status">{{ __('In stock') }}</span>
                     {% if availability.left is not null %}

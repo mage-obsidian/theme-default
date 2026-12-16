@@ -23,6 +23,8 @@
 {% set variantFpt = block.getVariantFpt() %}
 {% set variantVideos = gallery ? gallery.getVariantVideos() : [] %}
 {% set variantStock = stock ? stock.getVariantStock() : [] %}
+{% set availability = stock ? stock.getAvailability() : null %}
+{% set stockState = availability ? (not availability.inStock ? 'out' : (availability.left is not null ? 'low' : 'in')) : null %}
 
 {% if hasOptions %}
     {% include 'Magento_Catalog::product/options/options.twig' with {
@@ -84,6 +86,8 @@
             qtyMin: stock.getMinQty(),
             qtyStep: stock.getStep(),
             labels: labels,
+            stockState: stockState,
+            stockText: stockState == 'out' ? labels.outOfStock : (stockState == 'low' ? labels.onlyLeft|replace({ '%1': availability.left }) : labels.inStock),
             productId: view.getProductId(),
             action: view.getAddToCartAction()
         } only %}
@@ -108,6 +112,7 @@
     variantFpt: variantFpt ? variantFpt.getJson() : '{}',
     variantVideos: variantVideos is empty ? '{}' : variantVideos|json_encode,
     variantStock: variantStock is empty ? '{}' : variantStock|json_encode,
+    initialStock: availability ? availability|json_encode : '{}',
     labels: labels
 }, true, serverHtml, true) }}
 <noscript>
