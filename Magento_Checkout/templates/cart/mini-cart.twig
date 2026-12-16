@@ -11,6 +11,12 @@
   store-code / secure-base-url stay correct. `block` is the MageObsidian Template.
 #}
 {% set settings = block.getSettings() %}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% if settings.isEnabled() %}
+        {% include 'Magento_Checkout::cart/mini-cart/native.twig' with { block: block, settings: settings } only %}
+    {% endif %}
+{% else %}
 {{ render_vue('MageObsidian_Checkout::cart/MiniCart', {
     enabled: settings.isEnabled(),
     maxItems: settings.getMaxItems(),
@@ -39,3 +45,4 @@
         itemsOther: __('%1 items in your bag')
     }
 }, true) }}
+{% endif %}

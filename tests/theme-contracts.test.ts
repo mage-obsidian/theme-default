@@ -295,10 +295,10 @@ describe("native header", () => {
         }
     });
 
-    it("gives every header block the header mode through the layout", () => {
+    it("gives every header block and the toast host the header mode through the layout", () => {
         const layout = read("Magento_Theme/layout/default.xml");
 
-        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(6);
+        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(7);
         expect(layout).toContain('<referenceBlock name="obsidian.account_menu">');
     });
 
@@ -351,5 +351,61 @@ describe("island strategies of the pages without interaction", () => {
         const closing = island.match(/\}, (true|'[a-z]+')\) \}\}/);
 
         expect(closing?.[1]).toBe("'visible'");
+    });
+});
+
+describe("minicart", () => {
+    const entry = (): string => withoutTwigComments(read("Magento_Checkout/templates/cart/mini-cart.twig"));
+    const native = (): string => withoutTwigComments(read("Magento_Checkout/templates/cart/mini-cart/native.twig"));
+
+    it("keeps the islands drawer for the islands header and renders the dialog only for the native one", () => {
+        const source = entry();
+
+        expect(source).toContain("headerMode.isNative()");
+        expect(source).toContain("Magento_Checkout::cart/mini-cart/native.twig");
+        expect(source).toContain("cart/MiniCart'");
+        expect(source).toMatch(/\}, true\) \}\}/);
+    });
+
+    it("renders nothing in the native header when the store switched the minicart off", () => {
+        expect(entry()).toMatch(/isNative\(\) %\}\s*\{% if settings\.isEnabled\(\) %\}/);
+    });
+
+    it("declares the dialog contract: notices region, layer dialog, live region and server links", () => {
+        const source = native();
+
+        expect(source).toContain('<div data-dialog-notices role="alert"></div>');
+        expect(source).toContain("data-layer-dialog");
+        expect(source).toContain("data-minicart-dialog");
+        expect(source).toContain("data-minicart-live");
+        expect(source).toContain("data-minicart-checkout");
+        expect(source).toContain("{{ __('View bag') }}");
+        expect(source).toContain("{{ __('Checkout') }}");
+        expect(source).toContain('data-section-count="cart:summary_count"');
+        expect(source).toContain('data-section-price="cart:subtotal"');
+    });
+
+    it("mounts the panel on interaction without preloading it, with a skeleton that reserves its height", () => {
+        const source = native();
+
+        expect(source).toContain("}, 'interaction', skeleton) }}");
+        expect(source).toContain("minicart-skeleton");
+        expect(read("web/css/theme.source.css")).toMatch(/\.minicart-skeleton \{\s*min-height: 18rem/);
+    });
+
+    it("loads the shell, the layers and the section bindings, and hands third-party footer links to both renderings", () => {
+        const source = native();
+
+        for (const script of ["Storefront::js/header-layers", "Storefront::js/section-bindings", "Checkout::js/minicart-shell"]) {
+            expect(source).toContain(`script('MageObsidian_${script}')`);
+        }
+        expect(source).toContain("settings.getFooterItems()");
+        expect(source).toContain("footerItems: footerItems");
+    });
+
+    it("keeps the header trigger a plain link to the cart page", () => {
+        const header = read("Magento_Theme/templates/html/header.twig");
+
+        expect(header).toMatch(/<a href="\{\{ block\.getUrl\('checkout\/cart'\) \}\}" data-minicart-trigger/);
     });
 });
