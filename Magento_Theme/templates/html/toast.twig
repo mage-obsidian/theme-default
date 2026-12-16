@@ -9,6 +9,14 @@
   aria-live region — used by add-to-cart now, reusable by wishlist/compare/etc.
   Mounts eager so it is ready before the first event fires.
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+<div data-toast-host>{{ render_vue('MageObsidian_Storefront::feedback/Toast', { labels: { dismiss: __('Dismiss') } }, 'interaction') }}</div>
+<p class="sr-only" role="status" aria-live="polite" data-toast-fallback></p>
+<p class="sr-only" role="alert" aria-live="assertive" data-toast-fallback></p>
+{{ script('MageObsidian_Storefront::js/toast-loader') }}
+{% else %}
 {{ render_vue('MageObsidian_Storefront::feedback/Toast', {
     labels: { dismiss: __('Dismiss') }
 }, true) }}
+{% endif %}

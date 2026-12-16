@@ -15,6 +15,10 @@
   results URL, so search works with no JS. With JS, the island renders instead.
 #}
 {% set form = block.getSearchForm() %}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% include 'Magento_Search::search-form/native.twig' with { block: block } only %}
+{% else %}
 {% set labels = {
     search: __('Search'),
     placeholder: __('Search the store'),
@@ -54,3 +58,4 @@
         <button type="submit" class="font-mono text-eyebrow uppercase tracking-mono text-ink-soft hover:text-ink">{{ __('Search') }}</button>
     </form>
 </noscript>
+{% endif %}

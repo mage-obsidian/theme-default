@@ -148,7 +148,11 @@
              later, wishlist/compare. -->
         <referenceContainer name="before.body.end">
             <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.toast"
-                   template="Magento_Theme::html/toast.twig"/>
+                   template="Magento_Theme::html/toast.twig">
+                <arguments>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+                </arguments>
+            </block>
         </referenceContainer>
     </body>
 </page>
