@@ -228,6 +228,12 @@ describe("native header", () => {
         expect(source).not.toContain("aria-haspopup");
     });
 
+    it("clips the primary nav so categories never cover the account links without script", () => {
+        const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
+
+        expect(source).toMatch(/<nav class="header-nav [^"]*\boverflow-hidden\b/);
+    });
+
     it("keeps the overflow contract of NavOverflow", () => {
         const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
 
@@ -341,16 +347,20 @@ describe("island strategies of the pages without interaction", () => {
         expect(source).toMatch(/<details[^>]*data-shipping-estimator><summary[^>]*>\{\{ __\('Estimate Shipping and Tax'\) \}\}<\/summary><\/details>/);
     });
 
-    it.each([
-        ["Magento_Checkout/templates/cart/page.twig", "GiftOptions"],
-        ["Magento_Catalog/templates/product/view.twig", "InstantPurchaseButton"],
-    ])("%s does not mount %s eagerly", (path, component) => {
-        const source = withoutTwigComments(read(path));
-        const island = source.slice(source.indexOf(component));
+    it("does not mount the gift options eagerly", () => {
+        const source = withoutTwigComments(read("Magento_Checkout/templates/cart/page.twig"));
+        const island = source.slice(source.indexOf("GiftOptions"));
 
         const closing = island.match(/\}, (true|'[a-z]+')\) \}\}/);
 
         expect(closing?.[1]).toBe("'visible'");
+    });
+
+    it("mounts the instant purchase button only once its customer section reports a purchase", () => {
+        const source = withoutTwigComments(read("Magento_Catalog/templates/product/view.twig"));
+        const island = source.slice(source.indexOf("InstantPurchaseButton"));
+
+        expect(island).toContain("}, 'section:instant-purchase') }}");
     });
 });
 
