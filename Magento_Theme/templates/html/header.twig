@@ -39,6 +39,7 @@
                     [container-type:inline-size] [container-name:obsidian-nav]
                     font-mono text-eyebrow tracking-label">
             {{ child_html('primary_nav') }}
+            {{ adopt_fragment_styles() }}
         </div>
 
         <div class="flex items-center gap-3 font-mono text-eyebrow uppercase leading-none tracking-mono text-ink-soft sm:gap-4">
@@ -73,3 +74,4 @@
         </div>
     </div>
 </div>
+<span id="obsidian-header-end" hidden></span>

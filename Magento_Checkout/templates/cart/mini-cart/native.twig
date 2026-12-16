@@ -1,0 +1,92 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set footerItems = settings.getFooterItems() %}
+{% set cartUrl = block.getUrl('checkout/cart') %}
+{% set checkoutUrl = block.getUrl('checkout') %}
+{% set signInUrl = block.getUrl('customer/account/login') %}
+{% set title = __('Your bag') %}
+{% set serverFooter %}
+    <footer class="border-t border-ash-200 px-5 py-4">
+        <div class="flex items-center justify-between pb-4 font-mono text-sm uppercase tracking-mono text-ink">
+            <span>{{ __('Subtotal') }}</span>
+            <span class="minicart-value px-1" data-section-price="cart:subtotal">&nbsp;</span>
+        </div>
+        <div class="flex flex-col gap-2">
+            <a href="{{ checkoutUrl|escape_url }}" data-minicart-checkout data-checkout-url="{{ checkoutUrl|escape_html_attr }}" data-sign-in-url="{{ signInUrl|escape_html_attr }}" class="btn btn--solid">{{ __('Checkout') }}</a>
+            <a href="{{ cartUrl|escape_url }}" class="btn btn--outline">{{ __('View bag') }}</a>
+        </div>
+        {% if footerItems|length %}
+            <ul class="mt-4 flex flex-col gap-1 text-center text-xs text-ink-soft" data-minicart-footer>
+                {% for item in footerItems %}
+                    <li data-minicart-footer-item="{{ item.id|escape_html_attr }}">
+                        {% if item.url %}<a href="{{ item.url|escape_url }}" class="underline underline-offset-2 hover:text-ink">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </footer>
+{% endset %}
+{% set skeleton %}
+    <div class="flex min-h-0 flex-1 flex-col" data-minicart-content>
+        <ul class="minicart-skeleton flex-1 divide-y divide-ash-200" aria-hidden="true">
+            {% for line in 1..3 %}
+                <li class="grid grid-cols-[4.5rem_1fr] gap-4 px-5 py-5">
+                    <span class="minicart-skeleton__thumb"></span>
+                    <span class="flex flex-col gap-2">
+                        <span class="minicart-skeleton__bar w-4/5"></span>
+                        <span class="minicart-skeleton__bar w-2/5"></span>
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+        {{ serverFooter }}
+    </div>
+{% endset %}
+<dialog id="minicart" class="minicart" closedby="any" data-layer-dialog data-minicart-dialog data-minicart-state="idle"
+        aria-label="{{ title|escape_html_attr }}"
+        data-added-label="{{ __('Added to your bag')|escape_html_attr }}"
+        data-load-failed="{{ __('Your bag could not be loaded. You can still view it or check out.')|escape_html_attr }}">
+    <div class="flex h-full flex-col">
+        <header class="flex items-center justify-between border-b border-ash-200 px-5 py-4">
+            <h2 class="font-display text-xl tracking-mono text-ink">
+                {{ title }}
+                <span class="minicart__count ml-1 font-mono text-sm text-ink-soft" data-section-count="cart:summary_count" hidden></span>
+            </h2>
+            <button type="button" data-dialog-close command="close" commandfor="minicart" aria-label="{{ __('Close')|escape_html_attr }}" class="inline-flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('x-mark', 'outline', '24', 'h-5 w-5') }}</button>
+        </header>
+        <div data-dialog-notices role="alert"></div>
+        <p class="sr-only" role="status" aria-live="polite" data-minicart-live></p>
+        <div class="flex min-h-0 flex-1 flex-col" data-minicart-panel>
+            {{ render_vue('MageObsidian_Checkout::cart/MiniCartPanel', {
+                maxItems: settings.getMaxItems(),
+                cartUrl: cartUrl,
+                checkoutUrl: checkoutUrl,
+                signInUrl: signInUrl,
+                updateUrl: block.getUrl('checkout/sidebar/updateItemQty'),
+                removeUrl: block.getUrl('checkout/sidebar/removeItem'),
+                footerItems: footerItems,
+                labels: {
+                    empty: __('Your bag is empty'),
+                    emptyHint: __('Browse the collection to add something you love.'),
+                    viewBag: __('View bag'),
+                    checkout: __('Checkout'),
+                    subtotal: __('Subtotal'),
+                    remove: __('Remove'),
+                    quantity: __('Quantity'),
+                    decrease: __('Decrease quantity'),
+                    increase: __('Increase quantity'),
+                    edit: __('Edit'),
+                    showing: __('%1 of %2'),
+                    updateFailed: __('Could not update your bag')
+                }
+            }, 'interaction', skeleton) }}
+        </div>
+    </div>
+</dialog>
+{{ script('MageObsidian_Storefront::js/header-layers') }}
+{{ script('MageObsidian_Storefront::js/section-bindings') }}
+{{ script('MageObsidian_Checkout::js/minicart-shell') }}

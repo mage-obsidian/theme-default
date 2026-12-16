@@ -84,6 +84,16 @@ describe("storefront wiring", () => {
     });
 });
 
+describe("dialog notices", () => {
+    it("declares a notice region in the filter panel dialog before its content", () => {
+        const view = read("Magento_LayeredNavigation/templates/layer/view.twig");
+        const dialog = view.slice(view.indexOf("<dialog"), view.indexOf("</dialog>"));
+
+        expect(dialog).toContain('<div data-dialog-notices role="alert"></div>');
+        expect(dialog.indexOf("data-dialog-notices")).toBeLessThan(dialog.indexOf('<nav class="ln"'));
+    });
+});
+
 describe("order communications", () => {
     it("renders order and item gift messages in the order email without empty containers", () => {
         const items = read("Magento_Sales/templates/email/items.twig");
@@ -164,5 +174,289 @@ describe("branded email stylesheets", () => {
         for (const selector of [".gift-message", ".gift-message-order", ".pickup-details", ".bundle-group-title", ".bundle-group-selection"]) {
             expect(inline).toContain(selector);
         }
+    });
+});
+
+describe("native header", () => {
+    const wrapped: Array<[string, string]> = [
+        ["Magento_Theme/templates/html/header/primary-nav.twig", "Magento_Theme::html/header/native/primary-nav.twig"],
+        ["Magento_Theme/templates/html/header/mobile-menu.twig", "Magento_Theme::html/header/native/mobile-menu.twig"],
+        ["Magento_Theme/templates/html/header/cart-count.twig", "Magento_Theme::html/header/native/cart-count.twig"],
+        ["Magento_Theme/templates/html/header/wishlist-count.twig", "Magento_Theme::html/header/native/wishlist-count.twig"],
+        ["Magento_Theme/templates/html/header/compare-count.twig", "Magento_Theme::html/header/native/compare-count.twig"],
+        ["Magento_Customer/templates/html/account-menu.twig", "Magento_Customer::html/native/account-menu.twig"],
+    ];
+    const natives = [
+        "Magento_Theme/templates/html/header/native/primary-nav.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu.twig",
+        "Magento_Theme/templates/html/header/native/cart-count.twig",
+        "Magento_Theme/templates/html/header/native/wishlist-count.twig",
+        "Magento_Theme/templates/html/header/native/compare-count.twig",
+        "Magento_Customer/templates/html/native/account-menu.twig",
+    ];
+    const native = (path: string): string => withoutTwigComments(read(path));
+    const css = (): string => withoutCssComments(read("web/css/theme.source.css"));
+
+    it.each(wrapped)("%s picks the native markup by header mode and keeps the 4.5 markup in the other branch", (path, include) => {
+        const source = read(path);
+        const [nativeBranch, islandsBranch] = source.split("{% else %}");
+
+        expect(nativeBranch).toContain("headerMode and headerMode.isNative()");
+        expect(nativeBranch).toContain(`include '${include}' with { block: block } only`);
+        expect(islandsBranch).toContain("render_vue(");
+        expect(source.trimEnd().endsWith("{% endif %}")).toBe(true);
+    });
+
+    it.each(natives)("%s mounts no Vue island and carries no inline script, style or handler", (path) => {
+        const source = native(path);
+
+        expect(source).not.toMatch(/render_vue|island_list|island_if|data-mage-island|<script|\bstyle="|\son[a-z]+="/);
+    });
+
+    it.each(natives)("%s ships no comment beyond the license header", (path) => {
+        expect(read(path).match(/\{#/g)).toHaveLength(1);
+    });
+
+    it("pairs every desktop trigger with a popover panel and keeps the category link separate", () => {
+        const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
+
+        expect(source).toMatch(/popovertarget="nav-panel-\{\{ loop\.index0 \}\}"/);
+        expect(source).toMatch(/<ul id="nav-panel-\{\{ loop\.index0 \}\}" popover="auto"/);
+        expect(source).toContain('popovertarget="nav-more-panel"');
+        expect(source).toContain('<ul id="nav-more-panel" popover="auto"');
+        expect(source).toMatch(/<a href="\{\{ link\.url\|escape_url \}\}"[^>]*>\{\{ link\.label \}\}<\/a>\s*<button type="button" data-layer-trigger/);
+        expect(source).not.toContain("aria-haspopup");
+    });
+
+    it("budgets the split trigger width in NavOverflow so categories never overflow onto the account links", () => {
+        const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
+
+        expect(source).toContain("chevron: 24");
+    });
+
+    it("keeps the overflow contract of NavOverflow", () => {
+        const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
+
+        expect(source).toContain('data-nav-index="{{ loop.index0 }}"');
+        expect(source).toContain('data-nav-overflow-index="{{ loop.index0 }}"');
+        expect(source).toContain("data-nav-more");
+        expect(source).toContain("block.getOverflow().getStyle(links");
+    });
+
+    it("renders the mobile menu as a modal dialog invoked by command, with the notice region", () => {
+        const source = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+
+        expect(source).toContain('command="show-modal" commandfor="mobile-menu"');
+        expect(source).toContain('<dialog id="mobile-menu"');
+        expect(source).toContain('closedby="any"');
+        expect(source).toContain('<div data-dialog-notices role="alert"></div>');
+        expect(source).toContain('command="close" commandfor="mobile-menu"');
+        expect(source).not.toMatch(/aria-modal|role="dialog"/);
+    });
+
+    it("builds the mobile accordion from buttons that control a hidden region", () => {
+        const source = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+
+        expect(source).toMatch(/data-accordion-toggle aria-controls="mobile-menu-section-\{\{ loop\.index0 \}\}" aria-expanded="false"/);
+        expect(source).toMatch(/<ul id="mobile-menu-section-\{\{ loop\.index0 \}\}"[^>]*\shidden>/);
+    });
+
+    it("never writes a shopper's data into cacheable markup", () => {
+        const account = native("Magento_Customer/templates/html/native/account-menu.twig");
+        const menu = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+
+        expect(account).toContain('data-section-text="customer:firstname"');
+        expect(account).not.toMatch(/firstname\s*\}\}|customer\.|getCustomer|session/i);
+        expect(menu).not.toMatch(/firstname|getCustomer|session/i);
+    });
+
+    it("ships both account variants and lets data-mo-auth pick one", () => {
+        const account = native("Magento_Customer/templates/html/native/account-menu.twig");
+
+        expect(account).toContain('class="account-guest');
+        expect(account).toContain('class="account-auth');
+        expect(css()).toMatch(/:root\[data-mo-auth="1"\] \.account-auth \{\s*display: inline-flex;/);
+        expect(css()).toMatch(/:root:not\(\[data-mo-auth="1"\]\) \.account-guest \{\s*display: inline-flex;/);
+        expect(css()).toMatch(/:root\[data-mo-auth="1"\] \.account-guest-list \{\s*display: none;/);
+    });
+
+    it("binds the counters to customer sections instead of mounting islands", () => {
+        const cart = native("Magento_Theme/templates/html/header/native/cart-count.twig");
+        const wishlist = native("Magento_Theme/templates/html/header/native/wishlist-count.twig");
+        const compare = native("Magento_Theme/templates/html/header/native/compare-count.twig");
+
+        expect(cart).toContain('data-section-count="cart:summary_count"');
+        expect(cart).toContain('data-section-busy="cart"');
+        expect(wishlist).toContain('data-section-count="wishlist:saved"');
+        expect(compare).toContain('data-section-count="compare-products:items"');
+        for (const source of [cart, wishlist, compare]) {
+            expect(source).toContain("{count} ");
+            expect(source).toContain("js/section-bindings");
+        }
+    });
+
+    it("ships the badge without the hidden attribute and lets CSS govern its first paint", () => {
+        for (const kind of ["cart", "wishlist", "compare"]) {
+            const source = native(`Magento_Theme/templates/html/header/native/${kind}-count.twig`);
+
+            expect(source).toMatch(/data-section-count="[^"]+"><\/span>/);
+            expect(source).not.toMatch(/mo-badge[^>]*\shidden/);
+            expect(css()).toContain(`:root[data-mo-count-${kind}="1"] .${kind}-count__badge:empty`);
+        }
+        expect(native("Magento_Theme/templates/html/header/native/mobile-menu.twig")).not.toMatch(/mo-badge[^>]*\shidden/);
+        expect(css()).toMatch(/\.mo-badge:empty \{\s*display: none;/);
+    });
+
+    it("adopts the nav overflow styles synchronously right after the primary nav", () => {
+        expect(read("Magento_Theme/templates/html/header.twig")).toMatch(/child_html\('primary_nav'\) \}\}\s*\{\{ adopt_fragment_styles\(\) \}\}/);
+    });
+
+    it.each([
+        "Magento_Theme/templates/html/header/native/primary-nav.twig",
+        "Magento_Theme/templates/html/header/native/cart-count.twig",
+        "Magento_Theme/templates/html/header/native/wishlist-count.twig",
+        "Magento_Theme/templates/html/header/native/compare-count.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu.twig",
+        "Magento_Search/templates/search-form/native.twig",
+        "Magento_Customer/templates/html/native/account-menu.twig",
+        "Magento_Theme/templates/html/header/appearance-switcher.twig",
+        "Magento_Theme/templates/html/header/switcher.twig",
+    ])("%s renders every header icon inline", (path) => {
+        const calls = withoutTwigComments(read(path)).match(/hero_icon\([^)]*\)/g) ?? [];
+
+        expect(calls.length).toBeGreaterThan(0);
+        for (const call of calls) {
+            expect(call).toMatch(/, true\)$/);
+        }
+    });
+
+    it("reserves a stable box for the text wordmark", () => {
+        const logo = read("Magento_Theme/templates/html/header/logo.twig");
+
+        expect(logo).toMatch(/class="inline-block min-w-\[7em\] whitespace-nowrap[^"]*leading-none/);
+    });
+
+    it("blocks the first render on the header end anchor", () => {
+        expect(read("Magento_Theme/templates/html/head/header-expect.twig")).toContain('<link rel="expect" href="#obsidian-header-end" blocking="render">');
+        expect(read("Magento_Theme/layout/default.xml")).toContain('Magento_Theme::html/head/header-expect.twig');
+        expect(withoutTwigComments(read("Magento_Theme/templates/html/header.twig")).trimEnd()).toMatch(/<span id="obsidian-header-end" hidden><\/span>$/);
+    });
+
+    it("gives every header block and the toast host the header mode through the layout", () => {
+        const layout = read("Magento_Theme/layout/default.xml");
+
+        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(7);
+        expect(layout).toContain('<referenceBlock name="obsidian.account_menu">');
+    });
+
+    it("styles panels with a starting style, anchors behind a feature query and reduced motion", () => {
+        const styles = css();
+
+        expect(styles).toContain("@starting-style");
+        expect(styles).toContain("@supports (position-area: bottom span-right)");
+        expect(styles).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.layer-panel \{/);
+        expect(styles).toMatch(/\.layer-panel:not\(\[data-layer-measured\]\) \{[^}]*position-area: bottom span-right/);
+    });
+
+    it("hides panels and their triggers where the browser has no Popover API", () => {
+        expect(css()).toMatch(/@supports not selector\(:popover-open\) \{[^@]*\.layer-panel,\s*\.layer-trigger,\s*\[data-nav-more\] \{\s*display: none !important;/);
+    });
+
+    it("animates the mobile dialog only when motion is welcome", () => {
+        const styles = css();
+
+        expect(styles).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.mobile-menu \{\s*translate: -100% 0;/);
+        expect(styles).toMatch(/\.mobile-menu \{[^}]*position: fixed;/);
+    });
+});
+
+describe("island strategies of the pages without interaction", () => {
+    const sidebars: Array<[string, string]> = [
+        ["Magento_Catalog/templates/product/compare/sidebar.twig", "section:compare-products"],
+        ["Magento_Wishlist/templates/sidebar.twig", "section:wishlist"],
+        ["Magento_Sales/templates/reorder/sidebar.twig", "section:last-ordered-items"],
+    ];
+
+    it.each(sidebars)("%s waits for its customer section", (path, strategy) => {
+        expect(withoutTwigComments(read(path)).trimEnd()).toContain(`}, '${strategy}') }}`);
+    });
+
+    it("mounts the shipping estimator on interaction with its heading rendered by the server", () => {
+        const source = withoutTwigComments(read("Magento_Checkout/templates/cart/page.twig"));
+
+        expect(source).toContain("}, 'interaction', estimatorShell) }}");
+        expect(source).toMatch(/<details[^>]*data-shipping-estimator><summary[^>]*>\{\{ __\('Estimate Shipping and Tax'\) \}\}<\/summary><\/details>/);
+    });
+
+    it("does not mount the gift options eagerly", () => {
+        const source = withoutTwigComments(read("Magento_Checkout/templates/cart/page.twig"));
+        const island = source.slice(source.indexOf("GiftOptions"));
+
+        const closing = island.match(/\}, (true|'[a-z]+')\) \}\}/);
+
+        expect(closing?.[1]).toBe("'visible'");
+    });
+
+    it("mounts the instant purchase button only once its customer section reports a purchase", () => {
+        const source = withoutTwigComments(read("Magento_Catalog/templates/product/view.twig"));
+        const island = source.slice(source.indexOf("InstantPurchaseButton"));
+
+        expect(island).toContain("}, 'section:instant-purchase') }}");
+    });
+});
+
+describe("minicart", () => {
+    const entry = (): string => withoutTwigComments(read("Magento_Checkout/templates/cart/mini-cart.twig"));
+    const native = (): string => withoutTwigComments(read("Magento_Checkout/templates/cart/mini-cart/native.twig"));
+
+    it("keeps the islands drawer for the islands header and renders the dialog only for the native one", () => {
+        const source = entry();
+
+        expect(source).toContain("headerMode.isNative()");
+        expect(source).toContain("Magento_Checkout::cart/mini-cart/native.twig");
+        expect(source).toContain("cart/MiniCart'");
+        expect(source).toMatch(/\}, true\) \}\}/);
+    });
+
+    it("renders nothing in the native header when the store switched the minicart off", () => {
+        expect(entry()).toMatch(/isNative\(\) %\}\s*\{% if settings\.isEnabled\(\) %\}/);
+    });
+
+    it("declares the dialog contract: notices region, layer dialog, live region and server links", () => {
+        const source = native();
+
+        expect(source).toContain('<div data-dialog-notices role="alert"></div>');
+        expect(source).toContain("data-layer-dialog");
+        expect(source).toContain("data-minicart-dialog");
+        expect(source).toContain("data-minicart-live");
+        expect(source).toContain("data-minicart-checkout");
+        expect(source).toContain("{{ __('View bag') }}");
+        expect(source).toContain("{{ __('Checkout') }}");
+        expect(source).toContain('data-section-count="cart:summary_count"');
+        expect(source).toContain('data-section-price="cart:subtotal"');
+    });
+
+    it("mounts the panel on interaction without preloading it, with a skeleton that reserves its height", () => {
+        const source = native();
+
+        expect(source).toContain("}, 'interaction', skeleton) }}");
+        expect(source).toContain("minicart-skeleton");
+        expect(read("web/css/theme.source.css")).toMatch(/\.minicart-skeleton \{\s*min-height: 18rem/);
+    });
+
+    it("loads the shell, the layers and the section bindings, and hands third-party footer links to both renderings", () => {
+        const source = native();
+
+        for (const script of ["Storefront::js/header-layers", "Storefront::js/section-bindings", "Checkout::js/minicart-shell"]) {
+            expect(source).toContain(`script('MageObsidian_${script}')`);
+        }
+        expect(source).toContain("settings.getFooterItems()");
+        expect(source).toContain("footerItems: footerItems");
+    });
+
+    it("keeps the header trigger a plain link to the cart page", () => {
+        const header = read("Magento_Theme/templates/html/header.twig");
+
+        expect(header).toMatch(/<a href="\{\{ block\.getUrl\('checkout\/cart'\) \}\}" data-minicart-trigger/);
     });
 });

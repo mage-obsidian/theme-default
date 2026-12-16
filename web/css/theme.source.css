@@ -366,6 +366,290 @@ html {
   }
 }
 
+.account-guest,
+.account-auth,
+.account-auth-list {
+  display: none;
+}
+
+.account-guest-list {
+  display: flex;
+}
+
+:root[data-mo-auth="1"] .account-guest-list {
+  display: none;
+}
+
+:root[data-mo-auth="1"] .account-auth-list {
+  display: flex;
+}
+
+@media (min-width: 40rem) {
+  :root:not([data-mo-auth="1"]) .account-guest {
+    display: inline-flex;
+  }
+
+  :root[data-mo-auth="1"] .account-auth {
+    display: inline-flex;
+  }
+}
+
+.layer-panel {
+  position: fixed;
+  inset: auto;
+  top: var(--layer-top, auto);
+  left: var(--layer-left, auto);
+  margin: 0.375rem 0 0;
+  max-height: var(--layer-max-height, calc(100dvh - 9rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.layer-panel[data-layer-align="end"] {
+  left: auto;
+  right: var(--layer-right, auto);
+}
+
+.layer-trigger:has(+ .layer-panel:popover-open) svg {
+  rotate: 180deg;
+}
+
+.accordion-toggle[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+@supports (position-area: bottom span-right) {
+  [data-layer-hover] {
+    anchor-scope: --nav-item;
+    anchor-name: --nav-item;
+  }
+
+  .layer-panel:not([data-layer-measured]) {
+    top: auto;
+    left: auto;
+    right: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline;
+  }
+
+  [data-layer-hover] > .layer-panel:not([data-layer-measured]) {
+    position-anchor: --nav-item;
+    margin-top: 0.75rem;
+  }
+
+  .layer-panel[data-layer-align="end"]:not([data-layer-measured]) {
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer-panel {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 0.16s var(--ease-obsidian),
+      translate 0.16s var(--ease-obsidian),
+      overlay 0.16s allow-discrete,
+      display 0.16s allow-discrete;
+  }
+
+  .layer-panel:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .layer-panel:popover-open {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+@supports not selector(:popover-open) {
+  .layer-panel,
+  .layer-trigger,
+  [data-nav-more] {
+    display: none !important;
+  }
+
+  [data-nav-item] {
+    display: inline-flex !important;
+  }
+
+  .header-nav {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  padding: 0;
+  width: 88vw;
+  max-width: 380px;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-right: 1px solid var(--color-ash-200);
+  background: var(--color-alabaster);
+  color: var(--color-ink);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  overscroll-behavior: contain;
+}
+
+.mobile-menu::backdrop {
+  background: color-mix(in srgb, var(--color-obsidian-950) 40%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu {
+    translate: -100% 0;
+    transition:
+      translate 0.3s var(--ease-obsidian),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .mobile-menu[open] {
+    translate: 0 0;
+  }
+
+  .mobile-menu::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .mobile-menu[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mobile-menu[open] {
+      translate: -100% 0;
+    }
+
+    .mobile-menu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+.minicart {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  width: min(92vw, 28rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-left: 1px solid var(--color-ash-200);
+  background: var(--color-alabaster);
+  color: var(--color-ink);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  overscroll-behavior: contain;
+}
+
+.minicart::backdrop {
+  background: color-mix(in srgb, var(--color-obsidian-950) 40%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.minicart__count:not([hidden])::before {
+  content: "(";
+}
+
+.minicart__count:not([hidden])::after {
+  content: ")";
+}
+
+[data-minicart-panel] > [data-mage-island] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.minicart-skeleton {
+  min-height: 18rem;
+  overflow: hidden;
+}
+
+.minicart-skeleton__thumb,
+.minicart-skeleton__bar {
+  display: block;
+  background: var(--color-ash-100);
+  border-radius: var(--radius-edge);
+}
+
+.minicart-skeleton__thumb {
+  aspect-ratio: 4 / 5;
+}
+
+.minicart-skeleton__bar {
+  height: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .minicart-skeleton__thumb,
+  .minicart-skeleton__bar {
+    animation: minicart-skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .minicart {
+    translate: 100% 0;
+    transition:
+      translate 0.3s var(--ease-obsidian),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .minicart[open] {
+    translate: 0 0;
+  }
+
+  .minicart::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .minicart[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .minicart[open] {
+      translate: 100% 0;
+    }
+
+    .minicart[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+[data-minicart-state="failed"] .minicart-skeleton {
+  display: none;
+}
+
+@keyframes minicart-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
 .footer-more ul {
   display: flex;
   flex-direction: column;
@@ -489,4 +773,14 @@ main#maincontent.page-main--full-width {
 .category-what-is-new .breadcrumbs,
 .category-sale .breadcrumbs {
   display: none;
+}
+
+.mo-badge:empty {
+  display: none;
+}
+
+:root[data-mo-count-cart="1"] .cart-count__badge:empty,
+:root[data-mo-count-wishlist="1"] .wishlist-count__badge:empty,
+:root[data-mo-count-compare="1"] .compare-count__badge:empty {
+  display: inline-flex;
 }

@@ -21,7 +21,7 @@
             <span class="sr-only">{{ __(option.label) }}</span>
             <span aria-hidden="true"
                   class="inline-flex h-6 w-7 items-center justify-center rounded-edge text-ink-soft transition-colors hover:text-ink peer-checked:bg-ash-200 peer-checked:text-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [&_svg]:size-3.5">
-                {{ hero_icon(option.icon, 'outline', '24') }}
+                {{ hero_icon(option.icon, 'outline', '24', '', true) }}
             </span>
         </label>
     {% endfor %}

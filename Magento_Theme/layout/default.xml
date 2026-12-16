@@ -24,6 +24,7 @@
         <referenceBlock name="head.additional">
             <block name="obsidian.favicon" template="Magento_Theme::html/head/favicon.twig"/>
             <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.view_transitions" template="Magento_Theme::html/head/view-transitions.twig"/>
+            <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.header_expect" template="Magento_Theme::html/head/header-expect.twig"/>
         </referenceBlock>
         <!-- Replace the parent theme's (theme-base) demo language/currency
              switchers with OBSIDIAN Twig islands mounted in the header utility
@@ -58,6 +59,7 @@
                 <arguments>
                     <argument name="navigation" xsi:type="object">MageObsidian\Storefront\ViewModel\Navigation</argument>
                     <argument name="overflow" xsi:type="object">MageObsidian\Storefront\ViewModel\NavOverflow</argument>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
                     <!-- Levels of menu categories to load; 2 enables subcategory
                          flyouts. Set to 1 to keep a flat top-level bar. -->
                     <argument name="max_depth" xsi:type="number">2</argument>
@@ -75,6 +77,7 @@
                     <argument name="store_switcher" xsi:type="object">MageObsidian\Storefront\ViewModel\StoreSwitcher</argument>
                     <argument name="currency_switcher" xsi:type="object">MageObsidian\Storefront\ViewModel\CurrencySwitcher</argument>
                     <argument name="account_state" xsi:type="object">MageObsidian\Customer\ViewModel\AccountState</argument>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
                 </arguments>
             </block>
             <!-- Desktop switchers (header.twig hides them on mobile; the drawer
@@ -96,11 +99,28 @@
                    ifconfig="mage_obsidian/appearance/enabled"/>
             <!-- Live bag count island (reactive via the customer-data bridge). -->
             <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.cart_count"
-                   as="cart_count" template="Magento_Theme::html/header/cart-count.twig"/>
+                   as="cart_count" template="Magento_Theme::html/header/cart-count.twig">
+                <arguments>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+                </arguments>
+            </block>
             <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.wishlist_count"
-                   as="wishlist_count" template="Magento_Theme::html/header/wishlist-count.twig"/>
+                   as="wishlist_count" template="Magento_Theme::html/header/wishlist-count.twig">
+                <arguments>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+                </arguments>
+            </block>
             <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.compare_count"
-                   as="compare_count" template="Magento_Theme::html/header/compare-count.twig"/>
+                   as="compare_count" template="Magento_Theme::html/header/compare-count.twig">
+                <arguments>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+        <referenceBlock name="obsidian.account_menu">
+            <arguments>
+                <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+            </arguments>
         </referenceBlock>
         <referenceBlock name="footer.content" template="Magento_Theme::html/footer.twig">
             <arguments>
@@ -129,7 +149,11 @@
              later, wishlist/compare. -->
         <referenceContainer name="before.body.end">
             <block class="MageObsidian\ModernFrontend\Block\Template" name="obsidian.toast"
-                   template="Magento_Theme::html/toast.twig"/>
+                   template="Magento_Theme::html/toast.twig">
+                <arguments>
+                    <argument name="header_mode" xsi:type="object">MageObsidian\Storefront\ViewModel\HeaderMode</argument>
+                </arguments>
+            </block>
         </referenceContainer>
     </body>
 </page>

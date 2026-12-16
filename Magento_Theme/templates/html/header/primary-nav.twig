@@ -4,6 +4,10 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% include 'Magento_Theme::html/header/native/primary-nav.twig' with { block: block } only %}
+{% else %}
 {% set links = block.getNavigation().getItems(block.getMaxDepth()|default(1)) %}
 {% set label = __('Primary') %}
 {% set moreLabel = __('More') %}
@@ -38,3 +42,4 @@
     serverHtml,
     true
 ) }}
+{% endif %}

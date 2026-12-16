@@ -1,0 +1,27 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set acc = block.getAccountState() %}
+{% set accountLabel = __('Account') %}
+{% set itemClass = 'block truncate px-4 py-2 font-mono text-eyebrow uppercase tracking-mono text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink' %}
+<span class="account-guest items-center gap-4 whitespace-nowrap">
+    <a href="{{ acc.getLoginUrl()|escape_url }}" class="transition-colors hover:text-ink">{{ __('Sign In') }}</a>
+    {% if feature('registration') %}
+        <a href="{{ acc.getRegisterUrl()|escape_url }}" class="transition-colors hover:text-ink">{{ __('Create an Account') }}</a>
+    {% endif %}
+</span>
+<div class="account-auth relative items-center gap-1">
+    <a href="{{ acc.getAccountUrl()|escape_url }}" data-section-text="customer:firstname" class="whitespace-nowrap font-mono text-eyebrow uppercase tracking-mono text-ink-soft transition-colors hover:text-ink">{{ accountLabel }}</a>
+    <button type="button" data-layer-trigger popovertarget="account-panel" aria-label="{{ __('Account menu')|escape_html_attr }}" class="layer-trigger inline-flex h-6 w-5 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-3 w-3 transition-transform', true) }}</button>
+    <ul id="account-panel" popover="auto" data-layer-panel data-layer-align="end" aria-label="{{ accountLabel|escape_html_attr }}" class="layer-panel min-w-[10rem] max-w-[18rem] rounded-edge border border-ash-200 bg-alabaster py-1 shadow-xl">
+            <li><a href="{{ acc.getAccountUrl()|escape_url }}" class="{{ itemClass }}">{{ __('My Account') }}</a></li>
+            <li><a href="{{ acc.getOrdersUrl()|escape_url }}" class="{{ itemClass }}">{{ __('My Orders') }}</a></li>
+            <li><a href="{{ acc.getAddressesUrl()|escape_url }}" class="{{ itemClass }}">{{ __('Address Book') }}</a></li>
+            <li class="mt-1 border-t border-ash-200 pt-1"><a href="{{ acc.getLogoutUrl()|escape_url }}" class="{{ itemClass }}">{{ __('Sign Out') }}</a></li>
+    </ul>
+</div>
+{{ script('MageObsidian_Storefront::js/header-layers') }}
+{{ script('MageObsidian_Storefront::js/section-bindings') }}

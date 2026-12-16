@@ -1,0 +1,13 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set label = __('in your wish list') %}
+<span class="wishlist-count relative inline-flex items-center">
+    {{ hero_icon('heart', 'outline', '24', 'h-5 w-5', true) }}
+    <span class="wishlist-count__badge mo-badge" aria-hidden="true" data-section-count="wishlist:saved"></span>
+    <span class="sr-only" data-section-label="wishlist:saved" data-section-template="{count} {{ label|escape_html_attr }}">{{ __('My Wish List') }}</span>
+</span>
+{{ script('MageObsidian_Storefront::js/section-bindings') }}

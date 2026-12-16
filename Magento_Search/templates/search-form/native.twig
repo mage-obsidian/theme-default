@@ -1,0 +1,47 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set form = block.getSearchForm() %}
+{% set labels = {
+    search: __('Search'),
+    placeholder: __('Search the store'),
+    submit: __('Search'),
+    results: __('Search suggestions'),
+    suggestionCount: __('{count} suggestions available'),
+    noSuggestions: __('No suggestions')
+} %}
+{% set serverHtml %}
+    <div class="p-3">
+        <form action="{{ form.getActionUrl()|escape_url }}" method="get" role="search" class="flex items-center gap-2">
+            <input type="text" name="{{ form.getQueryParam()|escape_html_attr }}" value="{{ form.getQueryValue()|escape_html_attr }}" maxlength="{{ form.getMaxQueryLength() }}" placeholder="{{ labels.placeholder|escape_html_attr }}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="{{ labels.search|escape_html_attr }}" class="w-full rounded-edge border border-ash-300 bg-transparent px-3 py-2 font-mono text-sm text-ink focus:border-ink focus:outline-none">
+            <button type="submit" aria-label="{{ labels.submit|escape_html_attr }}" class="btn btn--solid btn--icon shrink-0">{{ hero_icon('magnifying-glass', 'outline', '24', 'h-4 w-4', true) }}</button>
+        </form>
+        <p class="sr-only" role="status" aria-live="polite" data-search-status></p>
+        {% apply island_if(false) %}{% endapply %}
+    </div>
+{% endset %}
+<div class="relative">
+    <button type="button" data-layer-trigger popovertarget="header-search-panel" aria-label="{{ labels.search|escape_html_attr }}" class="inline-flex h-10 w-10 items-center justify-center transition-colors hover:text-ink">{{ hero_icon('magnifying-glass', 'outline', '24', 'h-5 w-5', true) }}</button>
+    <div id="header-search-panel" popover="auto" data-layer-panel data-layer-align="end" aria-label="{{ labels.search|escape_html_attr }}" class="layer-panel w-[min(22rem,calc(100vw-2rem))] rounded-edge border border-ash-200 bg-alabaster shadow-xl">
+        {{ render_vue(
+            'MageObsidian_Storefront::navigation/SearchPanel',
+            {
+                actionUrl: form.getActionUrl(),
+                queryParam: form.getQueryParam(),
+                queryValue: form.getQueryValue(),
+                suggestUrl: form.getSuggestUrl(),
+                minLength: form.getMinQueryLength(),
+                maxLength: form.getMaxQueryLength(),
+                suggestionsEnabled: form.isSuggestionsAllowed(),
+                labels: labels
+            },
+            'interaction',
+            serverHtml,
+            true
+        ) }}
+    </div>
+</div>
+{{ script('MageObsidian_Storefront::js/header-layers') }}
