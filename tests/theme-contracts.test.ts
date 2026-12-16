@@ -228,10 +228,10 @@ describe("native header", () => {
         expect(source).not.toContain("aria-haspopup");
     });
 
-    it("clips the primary nav so categories never cover the account links without script", () => {
+    it("budgets the split trigger width in NavOverflow so categories never overflow onto the account links", () => {
         const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
 
-        expect(source).toMatch(/<nav class="header-nav [^"]*\boverflow-hidden\b/);
+        expect(source).toContain("chevron: 24");
     });
 
     it("keeps the overflow contract of NavOverflow", () => {

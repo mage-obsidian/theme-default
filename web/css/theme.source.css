@@ -419,12 +419,22 @@ html {
 }
 
 @supports (position-area: bottom span-right) {
+  [data-layer-hover] {
+    anchor-scope: --nav-item;
+    anchor-name: --nav-item;
+  }
+
   .layer-panel:not([data-layer-measured]) {
     top: auto;
     left: auto;
     right: auto;
     position-area: bottom span-right;
     position-try-fallbacks: flip-inline;
+  }
+
+  [data-layer-hover] > .layer-panel:not([data-layer-measured]) {
+    position-anchor: --nav-item;
+    margin-top: 0.75rem;
   }
 
   .layer-panel[data-layer-align="end"]:not([data-layer-measured]) {
