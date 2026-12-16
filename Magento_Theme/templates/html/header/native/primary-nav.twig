@@ -18,7 +18,7 @@
     gaps: [{ gap: 24 }, { from: 1280, gap: 32 }]
 })) }}
 
-<nav class="header-nav flex min-w-0 items-center gap-6 xl:gap-8" aria-label="{{ label|escape_html_attr }}">
+<nav class="header-nav flex min-w-0 items-center gap-6 overflow-hidden xl:gap-8" aria-label="{{ label|escape_html_attr }}">
     {%- for link in links -%}
         {%- if link.children is not defined or link.children is empty -%}
             <a data-nav-item data-nav-index="{{ loop.index0 }}" href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ link.label }}</a>
