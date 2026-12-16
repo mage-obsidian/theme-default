@@ -4,6 +4,10 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% include 'Magento_Customer::html/native/account-menu.twig' with { block: block } only %}
+{% else %}
 {# Header account state. Rendered by a MageObsidian Template child block so
    render_vue is available; mounts eager (above the fold). The AccountMenu island
    reads the client-side `customer` section (guest "Sign In" vs the logged-in
@@ -35,3 +39,4 @@
 <noscript>
     <a href="{{ acc.getAccountUrl()|escape_url }}" class="hidden transition-colors hover:text-ink sm:inline">{{ __('Account') }}</a>
 </noscript>
+{% endif %}

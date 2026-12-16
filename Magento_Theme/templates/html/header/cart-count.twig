@@ -4,6 +4,10 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% include 'Magento_Theme::html/header/native/cart-count.twig' with { block: block } only %}
+{% else %}
 {#
   Live bag count island for the header. Rendered by a MageObsidian Template child
   block so render_vue is available; mounts eager (above the fold). Reactive via
@@ -18,3 +22,4 @@
 {% set label = __('in your bag') %}
 {% set initial %}<span class="cart-count relative inline-flex items-center" data-allow-mismatch="children">{{ hero_icon('shopping-bag', 'outline', '24', 'h-5 w-5') }}{% apply island_if(false) %}{% endapply %}{% apply island_if(false) %}{% endapply %}<span class="sr-only" aria-live="polite">0 {{ label }}</span></span>{% endset %}
 {{ render_vue('MageObsidian_Storefront::cart/CartCount', { label: label }, true, initial, true) }}
+{% endif %}

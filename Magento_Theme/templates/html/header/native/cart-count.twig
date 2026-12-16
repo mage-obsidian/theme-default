@@ -1,0 +1,14 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set label = __('in your bag') %}
+<span class="cart-count relative inline-flex items-center" data-section-busy="cart">
+    {{ hero_icon('shopping-bag', 'outline', '24', 'h-5 w-5') }}
+    <span class="cart-count__ring" aria-hidden="true"></span>
+    <span class="cart-count__badge mo-badge" aria-hidden="true" data-section-count="cart:summary_count" hidden></span>
+    <span class="sr-only" data-section-label="cart:summary_count" data-section-template="{count} {{ label|escape_html_attr }}">{{ __('Shopping bag') }}</span>
+</span>
+{{ script('MageObsidian_Storefront::js/section-bindings') }}

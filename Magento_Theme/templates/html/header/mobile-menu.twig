@@ -4,6 +4,10 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% include 'Magento_Theme::html/header/native/mobile-menu.twig' with { block: block } only %}
+{% else %}
 {#
   Mobile navigation island holder. Rendered by a MageObsidian Template block
   (see layout) so render_vue is available; mounts eager because it sits in the
@@ -64,3 +68,4 @@
     placeholder,
     true
 ) }}
+{% endif %}

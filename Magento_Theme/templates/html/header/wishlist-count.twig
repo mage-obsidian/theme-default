@@ -4,9 +4,14 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() %}
+    {% include 'Magento_Theme::html/header/native/wishlist-count.twig' with { block: block } only %}
+{% else %}
 {# The component's own empty state, adopted rather than replaced — keep in step
    with WishlistCount.vue. The anchor stands for the badge, which does not exist
    until customer-data reports a non-zero count. #}
 {% set label = __('in your wish list') %}
 {% set initial %}<span class="wishlist-count relative inline-flex items-center" data-allow-mismatch="children">{{ hero_icon('heart', 'outline', '24', 'h-5 w-5') }}{% apply island_if(false) %}{% endapply %}<span class="sr-only" role="status" aria-live="polite">0 {{ label }}</span></span>{% endset %}
 {{ render_vue('MageObsidian_Storefront::wishlist/WishlistCount', { label: label }, true, initial, true) }}
+{% endif %}

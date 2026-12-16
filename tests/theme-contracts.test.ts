@@ -176,3 +176,149 @@ describe("branded email stylesheets", () => {
         }
     });
 });
+
+describe("native header", () => {
+    const wrapped: Array<[string, string]> = [
+        ["Magento_Theme/templates/html/header/primary-nav.twig", "Magento_Theme::html/header/native/primary-nav.twig"],
+        ["Magento_Theme/templates/html/header/mobile-menu.twig", "Magento_Theme::html/header/native/mobile-menu.twig"],
+        ["Magento_Theme/templates/html/header/cart-count.twig", "Magento_Theme::html/header/native/cart-count.twig"],
+        ["Magento_Theme/templates/html/header/wishlist-count.twig", "Magento_Theme::html/header/native/wishlist-count.twig"],
+        ["Magento_Theme/templates/html/header/compare-count.twig", "Magento_Theme::html/header/native/compare-count.twig"],
+        ["Magento_Customer/templates/html/account-menu.twig", "Magento_Customer::html/native/account-menu.twig"],
+    ];
+    const natives = [
+        "Magento_Theme/templates/html/header/native/primary-nav.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu.twig",
+        "Magento_Theme/templates/html/header/native/cart-count.twig",
+        "Magento_Theme/templates/html/header/native/wishlist-count.twig",
+        "Magento_Theme/templates/html/header/native/compare-count.twig",
+        "Magento_Customer/templates/html/native/account-menu.twig",
+    ];
+    const native = (path: string): string => withoutTwigComments(read(path));
+    const css = (): string => withoutCssComments(read("web/css/theme.source.css"));
+
+    it.each(wrapped)("%s picks the native markup by header mode and keeps the 4.5 markup in the other branch", (path, include) => {
+        const source = read(path);
+        const [nativeBranch, islandsBranch] = source.split("{% else %}");
+
+        expect(nativeBranch).toContain("headerMode and headerMode.isNative()");
+        expect(nativeBranch).toContain(`include '${include}' with { block: block } only`);
+        expect(islandsBranch).toContain("render_vue(");
+        expect(source.trimEnd().endsWith("{% endif %}")).toBe(true);
+    });
+
+    it.each(natives)("%s mounts no Vue island and carries no inline script, style or handler", (path) => {
+        const source = native(path);
+
+        expect(source).not.toMatch(/render_vue|island_list|island_if|data-mage-island|<script|\bstyle="|\son[a-z]+="/);
+    });
+
+    it.each(natives)("%s ships no comment beyond the license header", (path) => {
+        expect(read(path).match(/\{#/g)).toHaveLength(1);
+    });
+
+    it("pairs every desktop trigger with a popover panel and keeps the category link separate", () => {
+        const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
+
+        expect(source).toMatch(/popovertarget="nav-panel-\{\{ loop\.index0 \}\}"/);
+        expect(source).toMatch(/<ul id="nav-panel-\{\{ loop\.index0 \}\}" popover="auto"/);
+        expect(source).toContain('popovertarget="nav-more-panel"');
+        expect(source).toContain('<ul id="nav-more-panel" popover="auto"');
+        expect(source).toMatch(/<a href="\{\{ link\.url\|escape_url \}\}"[^>]*>\{\{ link\.label \}\}<\/a>\s*<button type="button" data-layer-trigger/);
+        expect(source).not.toContain("aria-haspopup");
+    });
+
+    it("keeps the overflow contract of NavOverflow", () => {
+        const source = native("Magento_Theme/templates/html/header/native/primary-nav.twig");
+
+        expect(source).toContain('data-nav-index="{{ loop.index0 }}"');
+        expect(source).toContain('data-nav-overflow-index="{{ loop.index0 }}"');
+        expect(source).toContain("data-nav-more");
+        expect(source).toContain("block.getOverflow().getStyle(links");
+    });
+
+    it("renders the mobile menu as a modal dialog invoked by command, with the notice region", () => {
+        const source = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+
+        expect(source).toContain('command="show-modal" commandfor="mobile-menu"');
+        expect(source).toContain('<dialog id="mobile-menu"');
+        expect(source).toContain('closedby="any"');
+        expect(source).toContain('<div data-dialog-notices role="alert"></div>');
+        expect(source).toContain('command="close" commandfor="mobile-menu"');
+        expect(source).not.toMatch(/aria-modal|role="dialog"/);
+    });
+
+    it("builds the mobile accordion from buttons that control a hidden region", () => {
+        const source = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+
+        expect(source).toMatch(/data-accordion-toggle aria-controls="mobile-menu-section-\{\{ loop\.index0 \}\}" aria-expanded="false"/);
+        expect(source).toMatch(/<ul id="mobile-menu-section-\{\{ loop\.index0 \}\}"[^>]*\shidden>/);
+    });
+
+    it("never writes a shopper's data into cacheable markup", () => {
+        const account = native("Magento_Customer/templates/html/native/account-menu.twig");
+        const menu = native("Magento_Theme/templates/html/header/native/mobile-menu.twig");
+
+        expect(account).toContain('data-section-text="customer:firstname"');
+        expect(account).not.toMatch(/firstname\s*\}\}|customer\.|getCustomer|session/i);
+        expect(menu).not.toMatch(/firstname|getCustomer|session/i);
+    });
+
+    it("ships both account variants and lets data-mo-auth pick one", () => {
+        const account = native("Magento_Customer/templates/html/native/account-menu.twig");
+
+        expect(account).toContain('class="account-guest');
+        expect(account).toContain('class="account-auth');
+        expect(css()).toMatch(/:root\[data-mo-auth="1"\] \.account-auth \{\s*display: inline-flex;/);
+        expect(css()).toMatch(/:root:not\(\[data-mo-auth="1"\]\) \.account-guest \{\s*display: inline-flex;/);
+        expect(css()).toMatch(/:root\[data-mo-auth="1"\] \.account-guest-list \{\s*display: none;/);
+    });
+
+    it("binds the counters to customer sections instead of mounting islands", () => {
+        const cart = native("Magento_Theme/templates/html/header/native/cart-count.twig");
+        const wishlist = native("Magento_Theme/templates/html/header/native/wishlist-count.twig");
+        const compare = native("Magento_Theme/templates/html/header/native/compare-count.twig");
+
+        expect(cart).toContain('data-section-count="cart:summary_count"');
+        expect(cart).toContain('data-section-busy="cart"');
+        expect(wishlist).toContain('data-section-count="wishlist:saved"');
+        expect(compare).toContain('data-section-count="compare-products:items"');
+        for (const source of [cart, wishlist, compare]) {
+            expect(source).toContain("{count} ");
+            expect(source).toContain("js/section-bindings");
+        }
+    });
+
+    it("hides the badge until a count arrives", () => {
+        for (const kind of ["cart", "wishlist", "compare"]) {
+            expect(native(`Magento_Theme/templates/html/header/native/${kind}-count.twig`)).toMatch(/data-section-count="[^"]+" hidden>/);
+        }
+    });
+
+    it("gives every header block the header mode through the layout", () => {
+        const layout = read("Magento_Theme/layout/default.xml");
+
+        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(6);
+        expect(layout).toContain('<referenceBlock name="obsidian.account_menu">');
+    });
+
+    it("styles panels with a starting style, anchors behind a feature query and reduced motion", () => {
+        const styles = css();
+
+        expect(styles).toContain("@starting-style");
+        expect(styles).toContain("@supports (position-area: bottom span-right)");
+        expect(styles).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.layer-panel \{/);
+        expect(styles).toMatch(/\.layer-panel:not\(\[data-layer-measured\]\) \{[^}]*position-area: bottom span-right/);
+    });
+
+    it("hides panels and their triggers where the browser has no Popover API", () => {
+        expect(css()).toMatch(/@supports not selector\(:popover-open\) \{[^@]*\.layer-panel,\s*\.layer-trigger,\s*\[data-nav-more\] \{\s*display: none !important;/);
+    });
+
+    it("animates the mobile dialog only when motion is welcome", () => {
+        const styles = css();
+
+        expect(styles).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.mobile-menu \{\s*translate: -100% 0;/);
+        expect(styles).toMatch(/\.mobile-menu \{[^}]*position: fixed;/);
+    });
+});

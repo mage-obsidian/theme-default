@@ -1,0 +1,111 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set stores = block.getStoreSwitcher() %}
+{% set currencies = block.getCurrencySwitcher() %}
+{% set acc = block.getAccountState() %}
+{% set links = block.getNavigation().getItems(block.getMaxDepth()|default(1)) %}
+{% set menuLabel = __('Menu') %}
+{% set utilities = [] %}
+{% if feature('wishlist') %}
+    {% set utilities = utilities|merge([{ url: block.getUrl('wishlist'), label: __('My Wish List'), kind: 'wishlist', icon: 'heart', section: 'wishlist:saved', suffix: __('in your wish list') }]) %}
+{% endif %}
+{% if feature('compare') %}
+    {% set utilities = utilities|merge([{ url: block.getUrl('catalog/product_compare'), label: __('Compare Products'), kind: 'compare', icon: 'view-columns', section: 'compare-products:items', suffix: __('in your compare list') }]) %}
+{% endif %}
+{% set linkClass = 'flex items-center gap-3 rounded-edge px-3 py-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink' %}
+<div class="lg:hidden">
+    <button type="button" data-dialog-open command="show-modal" commandfor="mobile-menu" aria-haspopup="dialog" aria-label="{{ menuLabel|escape_html_attr }}" class="-ml-1 inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('bars-3', 'outline', '24', 'h-6 w-6') }}</button>
+    <dialog id="mobile-menu" class="mobile-menu" closedby="any" data-layer-dialog aria-label="{{ menuLabel|escape_html_attr }}">
+        <div class="flex h-full flex-col overflow-y-auto overscroll-contain">
+            <div class="flex items-center justify-between border-b border-ash-200 px-5 py-4">
+                <a href="{{ block.getBaseUrl()|escape_url }}" class="font-display text-xl tracking-label text-ink">{{ block.getVar('branding/name', 'Magento_Theme') }}</a>
+                <button type="button" data-dialog-close command="close" commandfor="mobile-menu" aria-label="{{ __('Close')|escape_html_attr }}" class="inline-flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('x-mark', 'outline', '24', 'h-5 w-5') }}</button>
+            </div>
+
+            <div data-dialog-notices role="alert"></div>
+
+            <nav class="mobile-menu__account flex flex-col border-b border-ash-200 px-2 py-4" aria-label="{{ __('Account')|escape_html_attr }}">
+                <div class="account-guest-list flex flex-col">
+                    <a href="{{ acc.getLoginUrl()|escape_url }}" class="{{ linkClass }}">{{ __('Sign In') }}</a>
+                    {% if feature('registration') %}
+                        <a href="{{ acc.getRegisterUrl()|escape_url }}" class="{{ linkClass }}">{{ __('Create an Account') }}</a>
+                    {% endif %}
+                </div>
+                <div class="account-auth-list flex flex-col">
+                    <a href="{{ acc.getAccountUrl()|escape_url }}" class="{{ linkClass }}">{{ __('My Account') }}</a>
+                    <a href="{{ acc.getLogoutUrl()|escape_url }}" class="{{ linkClass }}">{{ __('Sign Out') }}</a>
+                </div>
+            </nav>
+
+            <nav class="px-2 py-4" aria-label="{{ __('Browse')|escape_html_attr }}">
+                <ul class="flex flex-col">
+                    {%- for link in links -%}
+                        <li>
+                            {%- if link.children is defined and link.children is not empty -%}
+                                <div class="flex items-center">
+                                    <a href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="flex-1 rounded-edge px-3 py-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink">{{ link.label }}</a>
+                                    <button type="button" data-accordion-toggle aria-controls="mobile-menu-section-{{ loop.index0 }}" aria-expanded="false" aria-label="{{ __('Show %1 submenu', link.label)|escape_html_attr }}" class="accordion-toggle inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-4 w-4 transition-transform') }}</button>
+                                </div>
+                                <ul id="mobile-menu-section-{{ loop.index0 }}" class="flex flex-col" hidden>
+                                    {%- for child in link.children -%}
+                                        <li>
+                                            <a href="{{ child.url|escape_url }}"{% if child.active %} aria-current="page"{% endif %} class="block rounded-edge py-3 pl-6 pr-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink">{{ child.label }}</a>
+                                            {%- if child.children is defined and child.children is not empty -%}
+                                                <ul class="flex flex-col">
+                                                    {%- for grandchild in child.children -%}
+                                                        <li><a href="{{ grandchild.url|escape_url }}" class="block rounded-edge py-3 pl-9 pr-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink">{{ grandchild.label }}</a></li>
+                                                    {%- endfor -%}
+                                                </ul>
+                                            {%- endif -%}
+                                        </li>
+                                    {%- endfor -%}
+                                </ul>
+                            {%- else -%}
+                                <a href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="block rounded-edge px-3 py-3 font-mono text-note uppercase tracking-label text-ink-soft transition-colors hover:bg-ash-100 hover:text-ink">{{ link.label }}</a>
+                            {%- endif -%}
+                        </li>
+                    {%- endfor -%}
+                </ul>
+            </nav>
+
+            {% if utilities|length %}
+                <nav class="flex flex-col border-t border-ash-200 px-2 py-4" aria-label="{{ menuLabel|escape_html_attr }}">
+                    {% for util in utilities %}
+                        <a href="{{ util.url|escape_url }}" class="{{ linkClass }}">
+                            <span class="{{ util.kind }}-count relative inline-flex items-center">
+                                {{ hero_icon(util.icon, 'outline', '24', 'h-5 w-5') }}
+                                <span class="{{ util.kind }}-count__badge mo-badge" aria-hidden="true" data-section-count="{{ util.section }}" hidden></span>
+                                <span class="sr-only" data-section-label="{{ util.section }}" data-section-template="{count} {{ util.suffix|escape_html_attr }}"></span>
+                            </span>
+                            {{ util.label }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            {% endif %}
+
+            {% if stores.hasMultiple() or currencies.hasMultiple() %}
+                <div class="mt-auto flex flex-col gap-4 border-t border-ash-200 px-2 py-5">
+                    {% for group in [
+                        { switcher: stores, label: __('Change language') },
+                        { switcher: currencies, label: __('Change currency') }
+                    ] %}
+                        {% if group.switcher.hasMultiple() %}
+                            <div role="group" aria-label="{{ group.label|escape_html_attr }}" class="flex flex-col">
+                                {% for item in group.switcher.getItems() %}
+                                    <a href="{{ item.url|escape_url }}" data-switch-link{% if item.current %} aria-current="true"{% endif %} class="{{ linkClass }}{% if item.current %} text-ink{% endif %}">{{ item.label }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {{ script('MageObsidian_Storefront::js/switch-actions') }}
+            {% endif %}
+        </div>
+    </dialog>
+</div>
+{{ script('MageObsidian_Storefront::js/header-layers') }}
+{{ script('MageObsidian_Storefront::js/section-bindings') }}

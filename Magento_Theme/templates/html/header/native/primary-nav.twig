@@ -1,0 +1,64 @@
+{#
+ This file is part of the MageObsidian - Default Theme project.
+
+ SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
+ SPDX-License-Identifier: MIT
+#}
+{% set links = block.getNavigation().getItems(block.getMaxDepth()|default(1)) %}
+{% set label = __('Primary') %}
+{% set moreLabel = __('More') %}
+
+{{ inline_style(block.getOverflow().getStyle(links, {
+    container: 'obsidian-nav',
+    tracking: 0.16,
+    chevron: 16,
+    moreLabel: moreLabel,
+    moreExtra: 18,
+    uppercase: true,
+    gaps: [{ gap: 24 }, { from: 1280, gap: 32 }]
+})) }}
+
+<nav class="header-nav flex min-w-0 items-center gap-6 xl:gap-8" aria-label="{{ label|escape_html_attr }}">
+    {%- for link in links -%}
+        {%- if link.children is not defined or link.children is empty -%}
+            <a data-nav-item data-nav-index="{{ loop.index0 }}" href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ link.label }}</a>
+        {%- else -%}
+            <div data-nav-item data-nav-index="{{ loop.index0 }}" data-layer-hover class="relative inline-flex items-center gap-1">
+                <a href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ link.label }}</a>
+                <button type="button" data-layer-trigger popovertarget="nav-panel-{{ loop.index0 }}" aria-label="{{ __('Show %1 submenu', link.label)|escape_html_attr }}" class="layer-trigger inline-flex h-6 w-5 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('chevron-down', 'outline', '24', 'h-3 w-3 transition-transform') }}</button>
+                <ul id="nav-panel-{{ loop.index0 }}" popover="auto" data-layer-panel aria-label="{{ link.label|escape_html_attr }}" class="layer-panel min-w-[12rem] rounded-edge border border-ash-200 bg-alabaster py-1 text-ink-soft shadow-xl">
+                        {%- for child in link.children -%}
+                            <li>
+                                <a href="{{ child.url|escape_url }}"{% if child.active %} aria-current="page"{% endif %} class="block whitespace-nowrap px-4 py-2 eyebrow transition-colors hover:bg-ash-100 hover:text-ink">{{ child.label }}</a>
+                                {%- if child.children is defined and child.children is not empty -%}
+                                    <ul class="pb-1">
+                                        {%- for grandchild in child.children -%}
+                                            <li><a href="{{ grandchild.url|escape_url }}" class="block whitespace-nowrap px-4 py-1.5 pl-7 font-mono text-micro uppercase tracking-eyebrow text-ash-500 transition-colors hover:bg-ash-100 hover:text-ink">{{ grandchild.label }}</a></li>
+                                        {%- endfor -%}
+                                    </ul>
+                                {%- endif -%}
+                            </li>
+                        {%- endfor -%}
+                </ul>
+            </div>
+        {%- endif -%}
+    {%- endfor -%}
+    <div data-nav-more class="relative">
+        <button type="button" data-layer-trigger popovertarget="nav-more-panel" class="layer-trigger inline-flex items-center gap-1 whitespace-nowrap eyebrow transition-colors hover:text-ink">{{ moreLabel }} {{ hero_icon('chevron-down', 'outline', '24', 'h-3.5 w-3.5 transition-transform') }}</button>
+        <ul id="nav-more-panel" popover="auto" data-layer-panel data-layer-align="end" aria-label="{{ moreLabel|escape_html_attr }}" class="layer-panel min-w-[11rem] rounded-edge border border-ash-200 bg-alabaster py-1 text-ink-soft shadow-xl">
+                {%- for link in links -%}
+                    <li data-nav-overflow-index="{{ loop.index0 }}">
+                        <a href="{{ link.url|escape_url }}"{% if link.active %} aria-current="page"{% endif %} class="block whitespace-nowrap px-4 py-2 eyebrow transition-colors hover:bg-ash-100 hover:text-ink">{{ link.label }}</a>
+                        {%- if link.children is defined and link.children is not empty -%}
+                            <ul class="pb-1">
+                                {%- for child in link.children -%}
+                                    <li><a href="{{ child.url|escape_url }}" class="block whitespace-nowrap px-4 py-1.5 pl-7 font-mono text-micro uppercase tracking-eyebrow text-ash-500 transition-colors hover:bg-ash-100 hover:text-ink">{{ child.label }}</a></li>
+                                {%- endfor -%}
+                            </ul>
+                        {%- endif -%}
+                    </li>
+                {%- endfor -%}
+        </ul>
+    </div>
+</nav>
+{{ script('MageObsidian_Storefront::js/header-layers') }}
