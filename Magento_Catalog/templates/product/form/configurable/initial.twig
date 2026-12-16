@@ -24,10 +24,7 @@
         {% apply island_if(oldPrice) %}<span class="pdp__price-regular font-mono text-base text-ink-soft line-through">{{ oldPrice }}</span>{% endapply %}
     </div>
 
-    {% apply island_if(false) %}{% endapply %}
-    {% apply island_if(false) %}{% endapply %}
-    {% apply island_if(false) %}{% endapply %}
-    {% apply island_if(false) %}{% endapply %}
+    {% apply island_if(stockState) %}<p class="pdp__variant-stock mb-4 font-mono text-xs text-ink-soft" data-stock-state="{{ stockState }}" data-variant-stock aria-live="polite">{{ stockText }}</p>{% endapply %}
 
     {% apply island_list %}
         {% for group in groups %}
@@ -57,6 +54,10 @@
             </fieldset>
         {% endfor %}
     {% endapply %}
+
+    {% apply island_if(false) %}{% endapply %}
+    {% apply island_if(false) %}{% endapply %}
+    {% apply island_if(false) %}{% endapply %}
 
     <div class="pdp__buy-row flex flex-wrap items-end gap-4">
         {{ form.qty({ id: 'pdp-cfg-qty', label: labels.qty, value: qty, min: qtyMin, step: qtyStep }) }}
