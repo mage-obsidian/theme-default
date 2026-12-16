@@ -322,3 +322,34 @@ describe("native header", () => {
         expect(styles).toMatch(/\.mobile-menu \{[^}]*position: fixed;/);
     });
 });
+
+describe("island strategies of the pages without interaction", () => {
+    const sidebars: Array<[string, string]> = [
+        ["Magento_Catalog/templates/product/compare/sidebar.twig", "section:compare-products"],
+        ["Magento_Wishlist/templates/sidebar.twig", "section:wishlist"],
+        ["Magento_Sales/templates/reorder/sidebar.twig", "section:last-ordered-items"],
+    ];
+
+    it.each(sidebars)("%s waits for its customer section", (path, strategy) => {
+        expect(withoutTwigComments(read(path)).trimEnd()).toContain(`}, '${strategy}') }}`);
+    });
+
+    it("mounts the shipping estimator on interaction with its heading rendered by the server", () => {
+        const source = withoutTwigComments(read("Magento_Checkout/templates/cart/page.twig"));
+
+        expect(source).toContain("}, 'interaction', estimatorShell) }}");
+        expect(source).toMatch(/<details[^>]*data-shipping-estimator><summary[^>]*>\{\{ __\('Estimate Shipping and Tax'\) \}\}<\/summary><\/details>/);
+    });
+
+    it.each([
+        ["Magento_Checkout/templates/cart/page.twig", "GiftOptions"],
+        ["Magento_Catalog/templates/product/view.twig", "InstantPurchaseButton"],
+    ])("%s does not mount %s eagerly", (path, component) => {
+        const source = withoutTwigComments(read(path));
+        const island = source.slice(source.indexOf(component));
+
+        const closing = island.match(/\}, (true|'[a-z]+')\) \}\}/);
+
+        expect(closing?.[1]).toBe("'visible'");
+    });
+});

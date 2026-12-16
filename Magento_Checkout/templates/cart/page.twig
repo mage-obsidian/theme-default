@@ -181,6 +181,7 @@
 {% if items is not empty %}
     <div class="shell">
         <div class="lg:ml-auto lg:w-[360px]">
+            {% set estimatorShell %}<details class="rounded-edge border border-ash-200 px-5 py-4" data-shipping-estimator><summary class="cursor-pointer select-none font-mono text-xs uppercase tracking-eyebrow text-ink-soft">{{ __('Estimate Shipping and Tax') }}</summary></details>{% endset %}
             {{ render_vue('MageObsidian_Checkout::components/cart/ShippingEstimator', {
                 config: {
                     restBaseUrl: checkoutConfig.restBaseUrl,
@@ -209,7 +210,7 @@
                     shippingIncl: __('Shipping Incl. Tax ({description})'),
                     fixedTax: __('Fixed Product Tax')
                 }
-            }, true) }}
+            }, 'interaction', estimatorShell) }}
         </div>
     </div>
 {% endif %}
@@ -239,7 +240,7 @@
             saveLabel: __('Save gift message'),
             savedLabel: __('Saved'),
             failLabel: __('Could not save gift message')
-        }, true) }}
+        }, 'visible') }}
         <noscript>
             <p class="mt-4 text-sm text-ink-soft">{{ __('Enable JavaScript to add a gift message.') }}</p>
         </noscript>
