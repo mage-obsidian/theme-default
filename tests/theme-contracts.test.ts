@@ -336,16 +336,20 @@ describe("native header", () => {
         expect(logo).toMatch(/class="inline-block min-w-\[7em\] whitespace-nowrap[^"]*leading-none/);
     });
 
-    it("blocks the first render on the header end anchor", () => {
-        expect(read("Magento_Theme/templates/html/head/header-expect.twig")).toContain('<link rel="expect" href="#obsidian-header-end" blocking="render">');
+    it("blocks the first render on the header end anchor only in native mode with a header container", () => {
+        const expectTpl = read("Magento_Theme/templates/html/head/header-expect.twig");
+        expect(expectTpl).toContain("headerMode.isNative()");
+        expect(expectTpl).toContain("header.container");
+        expect(expectTpl).toContain('<link rel="expect" href="#obsidian-header-end" blocking="render">');
         expect(read("Magento_Theme/layout/default.xml")).toContain('Magento_Theme::html/head/header-expect.twig');
         expect(withoutTwigComments(read("Magento_Theme/templates/html/header.twig")).trimEnd()).toMatch(/<span id="obsidian-header-end" hidden><\/span>$/);
+        expect(withoutTwigComments(read("Magento_Theme/templates/html/header-checkout.twig")).trimEnd()).toMatch(/<span id="obsidian-header-end" hidden><\/span>$/);
     });
 
     it("gives every header block and the toast host the header mode through the layout", () => {
         const layout = read("Magento_Theme/layout/default.xml");
 
-        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(7);
+        expect(layout.match(/name="header_mode" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\HeaderMode</g)).toHaveLength(8);
         expect(layout).toContain('<referenceBlock name="obsidian.account_menu">');
     });
 

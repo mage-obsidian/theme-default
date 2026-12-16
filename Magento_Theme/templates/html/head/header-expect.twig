@@ -4,4 +4,7 @@
  SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
+{% set headerMode = block.getHeaderMode() %}
+{% if headerMode and headerMode.isNative() and block.getLayout().getParentName('header.container') %}
 <link rel="expect" href="#obsidian-header-end" blocking="render">
+{% endif %}
