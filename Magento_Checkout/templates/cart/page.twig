@@ -182,7 +182,7 @@
     <div class="shell">
         <div class="lg:ml-auto lg:w-[360px]">
             {% set estimatorShell %}<details class="rounded-edge border border-ash-200 px-5 py-4" data-shipping-estimator><summary class="cursor-pointer select-none font-mono text-xs uppercase tracking-eyebrow text-ink-soft">{{ __('Estimate Shipping and Tax') }}</summary></details>{% endset %}
-            {{ render_vue('MageObsidian_Checkout::components/cart/ShippingEstimator', {
+            {{ render_vue('MageObsidian_Checkout::cart/ShippingEstimator', {
                 config: {
                     restBaseUrl: checkoutConfig.restBaseUrl,
                     isLoggedIn: checkoutConfig.isLoggedIn,
@@ -225,7 +225,7 @@
         {% set giftItems = giftItems|merge([{ id: item.id, name: item.name, message: giftOptions.getItemMessage(item.id) }]) %}
     {% endfor %}
     <div class="shell">
-        {{ render_vue('MageObsidian_GiftMessage::components/gift/GiftOptions', {
+        {{ render_vue('MageObsidian_GiftMessage::gift/GiftOptions', {
             orderAllowed: giftOptions.isOrderAllowed(),
             itemsAllowed: giftOptions.isItemsAllowed(),
             endpoint: giftOptions.getEndpointConfig(),

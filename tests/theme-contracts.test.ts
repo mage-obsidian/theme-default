@@ -2,7 +2,7 @@
 //
 // SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
 // SPDX-License-Identifier: MIT
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -621,5 +621,15 @@ describe("demo branding", () => {
 describe("generated assets", () => {
     it("ignores the critical CSS the CLI extracts from a live store, which is environment specific", () => {
         expect(read(".gitignore").split("\n")).toContain("web/critical/");
+    });
+});
+describe("island identifiers", () => {
+    it("names every render_vue component without the implied components/ prefix", () => {
+        const templates = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(
+            (path) => path.endsWith(".twig") && !path.startsWith("node_modules"),
+        );
+        const prefixed = templates.filter((path) => /render_vue\(\s*'[A-Za-z]+_[A-Za-z]+::components\//.test(read(path)));
+
+        expect(prefixed).toEqual([]);
     });
 });
