@@ -4,14 +4,17 @@
  SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
-{% set brand = block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name') %}
+{% set brand = (block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name'))|default|trim %}
+{% set stores = block.getStoreSwitcher() %}
+{% set storeName = brand ?: (stores ? stores.getCurrentLabel()|default|trim : '') %}
+{% set homeLabel = storeName ? __('%1 — home', storeName) : __('Home') %}
 {% set source = block.getLogoSrc() %}
-{% set alt = block.getLogoAlt() %}
+{% set alt = block.getLogoAlt()|default|trim %}
 {% set sizes = block.getLogoSizeResolver() %}
 {% set width = (sizes ? sizes.getWidth() : 0) ?: block.getLogoWidth() %}
 {% set height = (sizes ? sizes.getHeight() : 0) ?: block.getLogoHeight() %}
 {% if block.getLogoState().isConfigured(source) %}
-    <a href="{{ block.getUrl('') }}" class="inline-flex items-center" aria-label="{{ (alt ?: __('%1 — home', brand))|escape_html_attr }}">
+    <a href="{{ block.getUrl('') }}" class="inline-flex items-center" aria-label="{{ (alt ?: homeLabel)|escape_html_attr }}">
         <img src="{{ source|escape_url }}" alt="{{ alt|escape_html_attr }}"
              {% if width %}width="{{ width }}"{% endif %}
              {% if height %}height="{{ height }}"{% endif %}
@@ -20,5 +23,5 @@
 {% else %}
     <a href="{{ block.getUrl('') }}"
        class="inline-block min-w-[7em] whitespace-nowrap font-display text-base font-semibold leading-none tracking-mono text-ink min-[360px]:text-lg sm:text-2xl sm:tracking-label"
-       aria-label="{{ __('%1 — home', brand)|escape_html_attr }}">{{ brand }}</a>
+       aria-label="{{ homeLabel|escape_html_attr }}">{{ storeName ?: __('Home') }}</a>
 {% endif %}

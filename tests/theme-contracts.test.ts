@@ -558,6 +558,65 @@ describe("demo branding", () => {
         expect(footer).toContain("__('© %1', brand)");
         expect(checkout).toContain("__('© %1', brand)");
     });
+
+    it("wires the store switcher view model into the logo and checkout header blocks for the store view name fallback", () => {
+        const layout = read("Magento_Theme/layout/default.xml");
+        const logoBlock = layout.match(/<referenceBlock name="logo"[\s\S]*?<\/referenceBlock>/)?.[0] ?? "";
+        const headerBlock = layout.match(/<referenceBlock name="header-content"[\s\S]*?<\/arguments>/)?.[0] ?? "";
+
+        expect(logoBlock).toContain(
+            '<argument name="store_switcher" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\StoreSwitcher</argument>',
+        );
+        expect(headerBlock).toContain(
+            '<argument name="store_switcher" xsi:type="object">MageObsidian\\Storefront\\ViewModel\\StoreSwitcher</argument>',
+        );
+    });
+
+    it.each([
+        "Magento_Theme/templates/html/header/logo.twig",
+        "Magento_Theme/templates/html/header-checkout.twig",
+    ])("%s falls back from empty brand to the store view name and then translatable Home without an empty dash label", (path) => {
+        const source = withoutTwigComments(read(path));
+
+        expect(source).not.toContain("__('%1 — home', brand)");
+        expect(source).not.toContain(">{{ brand }}</a>");
+        expect(source).toContain("{% set stores = block.getStoreSwitcher() %}");
+        expect(source).toContain("brand ?: (stores ? stores.getCurrentLabel()|default|trim : '')");
+        expect(source).toContain("storeName ? __('%1 — home', storeName) : __('Home')");
+        expect(source).toContain(">{{ storeName ?: __('Home') }}</a>");
+    });
+
+    it("uses the empty-brand fallback for the configured image logo aria-label when logo alt text is empty", () => {
+        const logo = withoutTwigComments(read("Magento_Theme/templates/html/header/logo.twig"));
+
+        expect(logo).toContain('aria-label="{{ (alt ?: homeLabel)|escape_html_attr }}"');
+    });
+
+    it.each([
+        "Magento_Theme/templates/html/header/mobile-menu.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig",
+    ])("%s falls back from empty brand to the store view name and then translatable Home", (path) => {
+        const source = withoutTwigComments(read(path));
+
+        expect(source).toContain("(stores ? stores.getCurrentLabel()|default|trim : '') ?: __('Home')");
+    });
+
+    it("translates the Home fallback label in the shipped locale catalogs", () => {
+        expect(read("i18n/en_US.csv").split("\n")).toContain('"Home","Home"');
+        expect(read("i18n/es_ES.csv").split("\n")).toContain('"Home","Inicio"');
+    });
+
+    it("omits the copyright element in the default and checkout footers when neither copyright nor brand is available", () => {
+        const footer = withoutTwigComments(read("Magento_Theme/templates/html/footer.twig"));
+        const checkout = withoutTwigComments(read("Magento_Theme/templates/html/footer-checkout.twig"));
+
+        for (const source of [footer, checkout]) {
+            expect(source).not.toMatch(/<span>\{\{\s*copyright\b/);
+            expect(source).toMatch(/\{%\s*if copyrightText\s*%\}\s*<span>\{\{\s*copyrightText\s*\}\}<\/span>\s*\{%\s*endif\s*%\}/);
+        }
+        expect(footer).toMatch(/\{%\s*if copyrightText or footerNote\s*%\}/);
+        expect(footer).toMatch(/\{%\s*if brand\s*%\}\s*<div[^>]*>\{\{\s*brand\s*\}\}<\/div>\s*\{%\s*endif\s*%\}/);
+    });
 });
 describe("generated assets", () => {
     it("ignores the critical CSS the CLI extracts from a live store, which is environment specific", () => {

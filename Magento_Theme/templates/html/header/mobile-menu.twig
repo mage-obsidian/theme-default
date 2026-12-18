@@ -55,7 +55,7 @@
         },
         label: __('Menu'),
         navLabel: __('Browse'),
-        brand: block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name'),
+        brand: (block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name'))|default|trim ?: (stores ? stores.getCurrentLabel()|default|trim : '') ?: __('Home'),
         homeUrl: block.getBaseUrl(),
         stores: stores.hasMultiple()
             ? { label: stores.getCurrentLabel(), srLabel: __('Change language'), items: stores.getItems() }

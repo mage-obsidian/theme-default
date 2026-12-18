@@ -22,7 +22,7 @@
 <dialog id="mobile-menu" class="mobile-menu" closedby="any" data-layer-dialog aria-label="{{ menuLabel|escape_html_attr }}">
     <div class="flex h-full flex-col overflow-y-auto overscroll-contain">
         <div class="flex items-center justify-between border-b border-ash-200 px-5 py-4">
-            <a href="{{ block.getBaseUrl()|escape_url }}" class="font-display text-xl tracking-label text-ink">{{ block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name') }}</a>
+            <a href="{{ block.getBaseUrl()|escape_url }}" class="font-display text-xl tracking-label text-ink">{{ (block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name'))|default|trim ?: (stores ? stores.getCurrentLabel()|default|trim : '') ?: __('Home') }}</a>
             <button type="button" data-dialog-close command="close" commandfor="mobile-menu" aria-label="{{ __('Close')|escape_html_attr }}" class="inline-flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:text-ink">{{ hero_icon('x-mark', 'outline', '24', 'h-5 w-5', true) }}</button>
         </div>
 

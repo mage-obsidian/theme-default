@@ -55,6 +55,7 @@
             <arguments>
                 <!-- Single source of the main nav, shared with the mobile menu. -->
                 <argument name="navigation" xsi:type="object">MageObsidian\Storefront\ViewModel\Navigation</argument>
+                <argument name="store_switcher" xsi:type="object">MageObsidian\Storefront\ViewModel\StoreSwitcher</argument>
             </arguments>
             <!-- Desktop primary nav island (priority+ "More" overflow). ttl pulls it
                  through ESI under Varnish; inert otherwise. -->
@@ -140,7 +141,11 @@
             </block>
         </referenceBlock>
         <move element="copyright" destination="footer.content"/>
-        <referenceBlock name="logo" template="Magento_Theme::html/header/logo.twig"/>
+        <referenceBlock name="logo" template="Magento_Theme::html/header/logo.twig">
+            <arguments>
+                <argument name="store_switcher" xsi:type="object">MageObsidian\Storefront\ViewModel\StoreSwitcher</argument>
+            </arguments>
+        </referenceBlock>
 
         <!-- Repoint Magento_Theme's structural blocks to their Twig ports. -->
         <referenceBlock name="skip_to_content" template="Magento_Theme::html/skip.twig"/>

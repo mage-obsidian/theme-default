@@ -4,12 +4,15 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
-{% set brand = block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name') %}
+{% set brand = (block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name'))|default|trim %}
+{% set stores = block.getStoreSwitcher() %}
+{% set storeName = brand ?: (stores ? stores.getCurrentLabel()|default|trim : '') %}
+{% set homeLabel = storeName ? __('%1 — home', storeName) : __('Home') %}
 <div class="border-b border-ash-200 bg-alabaster/85 backdrop-blur-md print:hidden">
     <div class="shell flex h-[68px] items-center justify-between gap-3">
         <a href="{{ block.getUrl('') }}"
            class="font-display text-base font-semibold tracking-mono text-ink min-[360px]:text-lg min-[360px]:tracking-mono sm:text-2xl sm:tracking-label"
-           aria-label="{{ __('%1 — home', brand)|escape_html_attr }}">{{ brand }}</a>
+           aria-label="{{ homeLabel|escape_html_attr }}">{{ storeName ?: __('Home') }}</a>
 
         <div class="flex items-center gap-4 font-mono text-micro uppercase leading-none tracking-eyebrow text-ink-soft sm:gap-6 sm:text-eyebrow">
             <span class="hidden items-center gap-2 sm:inline-flex">
