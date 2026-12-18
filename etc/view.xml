@@ -9,11 +9,11 @@
       xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
     <vars module="Magento_Theme">
         <var name="branding">
-            <var name="name">OBSIDIAN</var>
-            <var name="header_tagline">Powered by MageObsidian — a modern frontend for Magento</var>
-            <var name="footer_tagline">Outerwear and tailoring cut along one clean line. A volcanic-glass palette, knife-clean seams, and nothing that doesn't earn its place.</var>
-            <var name="footer_note">Cut in Porto · Shipped worldwide</var>
-            <var name="copyright">© AW25 OBSIDIAN — a MageObsidian demo line</var>
+            <var name="name"></var>
+            <var name="header_tagline"></var>
+            <var name="footer_tagline"></var>
+            <var name="footer_note"></var>
+            <var name="copyright"></var>
         </var>
     </vars>
 </view>

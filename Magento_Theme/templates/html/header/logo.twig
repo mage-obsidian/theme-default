@@ -4,7 +4,7 @@
  SPDX-FileCopyrightText: 2026 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
-{% set brand = block.getVar('branding/name', 'Magento_Theme') %}
+{% set brand = block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name') %}
 {% set source = block.getLogoSrc() %}
 {% set alt = block.getLogoAlt() %}
 {% set sizes = block.getLogoSizeResolver() %}

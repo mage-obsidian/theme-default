@@ -4,7 +4,7 @@
  SPDX-FileCopyrightText: 2024 Jeanmarcos Juarez
  SPDX-License-Identifier: MIT
 #}
-{% set brand = block.getVar('branding/name', 'Magento_Theme') %}
+{% set brand = block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name') %}
 <div class="border-b border-ash-200 bg-alabaster/85 backdrop-blur-md print:hidden">
     <div class="shell flex h-[68px] items-center justify-between gap-3">
         <a href="{{ block.getUrl('') }}"

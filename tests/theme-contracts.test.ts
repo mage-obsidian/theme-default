@@ -513,3 +513,49 @@ describe("minicart", () => {
         expect(header).toMatch(/<a href="\{\{ block\.getUrl\('checkout\/cart'\) \}\}" data-minicart-trigger/);
     });
 });
+
+describe("demo branding", () => {
+    const brandingTemplates = [
+        "Magento_Theme/templates/html/header/logo.twig",
+        "Magento_Theme/templates/html/header-checkout.twig",
+        "Magento_Theme/templates/html/header/mobile-menu.twig",
+        "Magento_Theme/templates/html/header/native/mobile-menu-dialog.twig",
+        "Magento_Theme/templates/html/footer.twig",
+    ];
+    const brandingVars = (): Record<string, string> =>
+        Object.fromEntries(
+            [...read("etc/view.xml").matchAll(/<var name="(\w+)">([^<]*)<\/var>/g)].map(([, name, value]) => [name, value.trim()]),
+        );
+
+    it.each(["name", "header_tagline", "footer_tagline", "footer_note", "copyright"])(
+        "ships a neutral default for the %s variable",
+        (name) => {
+            expect(brandingVars()[name]).toBe("");
+        },
+    );
+
+    it.each(brandingTemplates)("%s falls back to the configured store name", (path) => {
+        expect(withoutTwigComments(read(path))).toContain(
+            "block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name')",
+        );
+    });
+
+    it("keeps demo copy out of the structural templates and the theme manifest", () => {
+        const sources = [...brandingTemplates, "Magento_Theme/templates/html/header.twig", "Magento_Theme/templates/html/footer-checkout.twig", "etc/view.xml"].map(
+            (path) => withoutTwigComments(read(path)),
+        );
+
+        for (const source of sources) {
+            expect(source).not.toMatch(/AW25|Powered by MageObsidian|Outerwear and tailoring|Cut in Porto/);
+            expect(source).not.toMatch(/>\s*OBSIDIAN\s*</);
+        }
+    });
+
+    it("derives the checkout and default footer copyright from the brand when no copyright is set", () => {
+        const footer = withoutTwigComments(read("Magento_Theme/templates/html/footer.twig"));
+        const checkout = withoutTwigComments(read("Magento_Theme/templates/html/footer-checkout.twig"));
+
+        expect(footer).toContain("__('© %1', brand)");
+        expect(checkout).toContain("__('© %1', brand)");
+    });
+});

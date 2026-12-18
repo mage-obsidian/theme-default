@@ -6,8 +6,9 @@
 #}
 <div class="border-t border-obsidian-800 bg-obsidian-950 text-on-obsidian-soft print:hidden">
     <div class="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-3 px-4 py-8 font-mono text-eyebrow uppercase tracking-eyebrow md:px-8">
+        {% set brand = block.getVar('branding/name', 'Magento_Theme') ?: config('general/store_information/name') %}
         {% set copyright = block.getVar('branding/copyright', 'Magento_Theme') %}
-        <span>{{ copyright ? __(copyright) }}</span>
+        <span>{{ copyright ? __(copyright) : (brand ? __('© %1', brand)) }}</span>
         <a href="{{ block.getUrl('privacy-policy-cookie-restriction-mode') }}" class="transition-colors hover:text-on-obsidian">
             {{ __('Privacy and Cookie Policy') }}
         </a>
