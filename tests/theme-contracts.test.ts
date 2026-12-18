@@ -559,3 +559,8 @@ describe("demo branding", () => {
         expect(checkout).toContain("__('© %1', brand)");
     });
 });
+describe("generated assets", () => {
+    it("ignores the critical CSS the CLI extracts from a live store, which is environment specific", () => {
+        expect(read(".gitignore").split("\n")).toContain("web/critical/");
+    });
+});
