@@ -87,6 +87,13 @@
             </nav>
         {% endif %}
 
+        {% if config('mage_obsidian/appearance/enabled') %}
+            <div class="flex items-center justify-between gap-4 border-t border-ash-200 px-5 py-4">
+                <span class="font-mono text-note uppercase tracking-label text-ink-soft" aria-hidden="true">{{ __('Appearance') }}</span>
+                {% include 'Magento_Theme::html/header/appearance-switcher.twig' with { radioName: 'obsidian-appearance-menu', touch: true } %}
+            </div>
+        {% endif %}
+
         {% if stores.hasMultiple() or currencies.hasMultiple() %}
             <div class="mt-auto flex flex-col gap-4 border-t border-ash-200 px-2 py-5">
                 {% for group in [

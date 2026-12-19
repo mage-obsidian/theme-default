@@ -41,16 +41,19 @@ $appearanceBootstrap = <<<'JS'
         root.setAttribute('data-theme', value === 'auto' ? (prefersDark.matches ? 'dark' : 'light') : value);
     }
 
+    function mark(value) {
+        var options = document.querySelectorAll('[data-appearance-option][value="' + value + '"]');
+
+        for (var i = 0; i < options.length; i++) {
+            options[i].checked = true;
+        }
+    }
+
     function settle() {
         var choice = read();
 
         apply(choice);
-
-        var selected = document.querySelector('[data-appearance-option][value="' + choice + '"]');
-
-        if (selected) {
-            selected.checked = true;
-        }
+        mark(choice);
     }
 
     apply(read());
@@ -70,6 +73,7 @@ $appearanceBootstrap = <<<'JS'
 
         remember(option.value);
         apply(option.value);
+        mark(option.value);
     });
 
     document.addEventListener('DOMContentLoaded', settle, { once: true });
